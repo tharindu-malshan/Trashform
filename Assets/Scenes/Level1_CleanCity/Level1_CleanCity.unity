@@ -8689,6 +8689,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7321753066229220889, guid: ce3626dc584b2224fa1c76e8dc6e2148, type: 3}
   m_PrefabInstance: {fileID: 1648630225}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1671841103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1671841105}
+  - component: {fileID: 1671841104}
+  m_Layer: 0
+  m_Name: WasteInventoryManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1671841104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1671841103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2deceb313c854a4f92fa4761c5204c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WasteInventoryManager
+--- !u!4 &1671841105
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1671841103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.09793, y: -0, z: 2.48199}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1693227310
 GameObject:
   m_ObjectHideFlags: 0
@@ -11326,3 +11370,4 @@ SceneRoots:
   - {fileID: 1069958761}
   - {fileID: 546000143}
   - {fileID: 721330610}
+  - {fileID: 1671841105}

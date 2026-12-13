@@ -4,6 +4,9 @@ using System.Collections;
 
 public class WasteCollector : MonoBehaviour
 {
+    [Header("Waste Information")]
+    public WasteType wasteType;
+
     [Header("Collection Animation")]
     public float animationDuration = 0.3f;
     public float riseHeight = 0.5f;
@@ -16,7 +19,8 @@ public class WasteCollector : MonoBehaviour
 
     void Start()
     {
-        scoreManager = FindFirstObjectByType<WasteScoreManager>();
+        scoreManager =
+            FindFirstObjectByType<WasteScoreManager>();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -31,11 +35,27 @@ public class WasteCollector : MonoBehaviour
         {
             isCollected = true;
 
+            // Update existing Level 1 score
             if (scoreManager != null)
             {
                 scoreManager.CollectWaste();
             }
 
+            // Save waste to persistent inventory
+            if (WasteInventoryManager.Instance != null)
+            {
+                WasteInventoryManager.Instance.AddWaste(
+                    wasteType
+                );
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "WasteInventoryManager not found!"
+                );
+            }
+
+            // Play collection sound
             if (collectSound != null)
             {
                 AudioSource.PlayClipAtPoint(

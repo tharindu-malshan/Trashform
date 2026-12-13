@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7754973237489587172}
   - component: {fileID: 5878424556133743980}
   - component: {fileID: 134364393429114136}
+  - component: {fileID: 8927099175967482214}
   m_Layer: 0
   m_Name: PlasticBottle_Collectible
   m_TagString: Untagged
@@ -157,6 +158,20 @@ MonoBehaviour:
   animationDuration: 0.3
   riseHeight: 0.5
   collectSound: {fileID: 8300000, guid: 0669be728b817db46980242215c23386, type: 3}
+--- !u!114 &8927099175967482214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2124399605448696536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d5149e746ec8f24383b8dcd54707571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WasteItem
+  wasteType: 0
+  isSorted: 0
 --- !u!1001 &7729263003351767401
 PrefabInstance:
   m_ObjectHideFlags: 0
