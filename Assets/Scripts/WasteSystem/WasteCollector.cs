@@ -6,6 +6,7 @@ public class WasteCollector : MonoBehaviour
 {
     [Header("Waste Information")]
     public WasteType wasteType;
+    public WasteItemType wasteItemType;
 
     [Header("Collection Animation")]
     public float animationDuration = 0.3f;
@@ -41,11 +42,11 @@ public class WasteCollector : MonoBehaviour
                 scoreManager.CollectWaste();
             }
 
-            // Save waste to persistent inventory
+            // Save exact waste item
             if (WasteInventoryManager.Instance != null)
             {
                 WasteInventoryManager.Instance.AddWaste(
-                    wasteType
+                    wasteItemType
                 );
             }
             else

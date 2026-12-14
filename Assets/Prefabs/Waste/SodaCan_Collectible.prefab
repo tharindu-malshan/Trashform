@@ -156,6 +156,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WasteCollector
   wasteType: 2
+  wasteItemType: 1
   animationDuration: 0.3
   riseHeight: 0.5
   collectSound: {fileID: 8300000, guid: 0669be728b817db46980242215c23386, type: 3}

@@ -6,8 +6,8 @@ public class WasteInventoryManager : MonoBehaviour
 {
     public static WasteInventoryManager Instance;
 
-    private Dictionary<WasteType, int> collectedWaste =
-        new Dictionary<WasteType, int>();
+    private Dictionary<WasteItemType, int> collectedWaste =
+        new Dictionary<WasteItemType, int>();
 
     private void Awake()
     {
@@ -18,30 +18,29 @@ public class WasteInventoryManager : MonoBehaviour
         }
 
         Instance = this;
-
         DontDestroyOnLoad(gameObject);
     }
 
-    public void AddWaste(WasteType type)
+    public void AddWaste(WasteItemType itemType)
     {
-        if (!collectedWaste.ContainsKey(type))
+        if (!collectedWaste.ContainsKey(itemType))
         {
-            collectedWaste[type] = 0;
+            collectedWaste[itemType] = 0;
         }
 
-        collectedWaste[type]++;
+        collectedWaste[itemType]++;
 
         Debug.Log(
-            "Collected " + type +
-            " | Total: " + collectedWaste[type]
+            "Collected " + itemType +
+            " | Total: " + collectedWaste[itemType]
         );
     }
 
-    public int GetWasteCount(WasteType type)
+    public int GetWasteCount(WasteItemType itemType)
     {
-        if (collectedWaste.ContainsKey(type))
+        if (collectedWaste.ContainsKey(itemType))
         {
-            return collectedWaste[type];
+            return collectedWaste[itemType];
         }
 
         return 0;
