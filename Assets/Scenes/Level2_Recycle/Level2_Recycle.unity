@@ -746,7 +746,7 @@ Transform:
   m_GameObject: {fileID: 304751898}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -24.53, y: 1, z: -5.29}
+  m_LocalPosition: {x: -24.53, y: 1, z: -4.29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4072,7 +4072,7 @@ Transform:
   m_GameObject: {fileID: 1621673209}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.99, y: 0.1, z: -5.46}
+  m_LocalPosition: {x: -23.99, y: 0.1, z: -4.46}
   m_LocalScale: {x: 5, y: 0.1, z: 5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4451,11 +4451,13 @@ MonoBehaviour:
   sodaCanPrefab: {fileID: 1022677538365233202, guid: b24995726c6dcda4d8fc22d9aebfec05, type: 3}
   newspaperPrefab: {fileID: 8896735778779868220, guid: efeafbcfc6249e840a4c05d65d78eab5, type: 3}
   cardboardBoxPrefab: {fileID: 7640398676388916352, guid: 7d44ccc9a19457a4aa4ecf15fc34ac45, type: 3}
-  glassBottlePrefab: {fileID: 0}
+  glassBottlePrefab: {fileID: 9158409364910436356, guid: 8c7ffd578cb5c9c4d97ade89b8c1332b, type: 3}
   spawnPoint: {fileID: 304751899}
-  pileRadius: 0.8
-  spawnHeight: 1.5
-  heightVariation: 0.5
+  platform: {fileID: 1621673210}
+  batchSize: 5
+  batchDelay: 0.25
+  spawnHeight: 0.7
+  heightVariation: 0.25
   sortingManager: {fileID: 1168897841}
 --- !u!4 &1840619375
 Transform:
