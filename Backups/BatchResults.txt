@@ -1,0 +1,62 @@
+Started
+PlasticBottle 18
+SodaCan 16
+Newspaper 19
+CardboardBox 16
+GlassBottle 6
+Trial 1
+t=0.00 count 5
+t=0.25 count 10
+t=0.51 count 15
+t=0.76 count 20
+t=1.01 count 25
+t=1.26 count 30
+t=1.52 count 35
+t=1.77 count 40
+t=2.02 count 45
+t=2.27 count 50
+t=2.52 count 55
+t=2.77 count 60
+t=3.02 count 65
+t=3.28 count 70
+t=3.53 count 75
+Total 75 max batch 5 peak 1.942737 outside samples 0 on platform 75 moving 0 lives 5 sorted 0
+Visible models inside 75
+Trial 2
+t=0.00 count 5
+t=0.25 count 10
+t=0.50 count 15
+t=0.75 count 20
+t=1.00 count 25
+t=1.26 count 30
+t=1.51 count 35
+t=1.76 count 40
+t=2.01 count 45
+t=2.26 count 50
+t=2.51 count 55
+t=2.76 count 60
+t=3.02 count 65
+t=3.27 count 70
+t=3.52 count 75
+Total 75 max batch 5 peak 1.938524 outside samples 0 on platform 75 moving 0 lives 5 sorted 0
+Visible models inside 75
+Trial 3
+t=0.00 count 5
+t=0.25 count 10
+t=0.50 count 15
+t=0.76 count 20
+t=1.01 count 25
+t=1.26 count 30
+t=1.51 count 35
+t=1.76 count 40
+t=2.01 count 45
+t=2.26 count 50
+t=2.52 count 55
+t=2.77 count 60
+t=3.02 count 65
+t=3.28 count 70
+t=3.53 count 75
+Total 75 max batch 5 peak 1.947858 outside samples 0 on platform 75 moving 0 lives 5 sorted 0
+Visible models inside 75
+Glass sorted 6 score 60 lives 5
+Finished

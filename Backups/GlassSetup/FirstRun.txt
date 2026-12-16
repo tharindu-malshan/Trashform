@@ -1,0 +1,25 @@
+Started
+Items 75 start Waste Collected: 0/75
+GlassBottle_01 Waste Collected: 1/75 glass 1
+GlassBottle_02 Waste Collected: 2/75 glass 2
+GlassBottle_03 Waste Collected: 3/75 glass 3
+GlassBottle_04 Waste Collected: 4/75 glass 4
+GlassBottle_05 Waste Collected: 5/75 glass 5
+GlassBottle_06 Waste Collected: 6/75 glass 6
+SodaCan_10 (1) Waste Collected: 45/75 glass 6
+Waste Collected: 74/75 complete panel False inventory 74
+Level2_Recycle same inventory True spawned 74 total 74 glass 6 bin Center: (-20.19, 2.30, 3.89), Extents: (0.97, 0.50, 0.91) score 0 lives 5
+GlassBottle_Collectible(Clone) start (-25.19, 8.65, -5.58) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 10 sorted count 1 lives 5
+GlassBottle_Collectible(Clone) start (-23.19, 1.98, -2.80) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 20 sorted count 2 lives 5
+GlassBottle_Collectible(Clone) start (-25.71, 8.09, -5.50) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 30 sorted count 3 lives 5
+GlassBottle_Collectible(Clone) start (-21.52, 0.35, -6.54) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 40 sorted count 4 lives 5
+GlassBottle_Collectible(Clone) start (-30.18, 0.66, -7.34) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 50 sorted count 5 lives 5
+GlassBottle_Collectible(Clone) start (-27.38, 0.30, -6.66) sorted False
+Glass sorted True at (-20.19, 2.95, 3.89) score 60 sorted count 6 lives 5
+Final SCORE: 60 LIVES: 5 glass sorted 6 wrong 0
+Finished

@@ -1,0 +1,19 @@
+Starting
+Model (0.88, 2.74, 0.88)
+Final Center: (0.00, 0.00, 0.00), Extents: (0.15, 0.15, 0.48)
+Level 2 linked GlassBottle_Collectible
+GlassBottle_01 (2.00, 0.29, 7.00) MainRoad
+GlassBottle_02 (-0.26, 0.29, -20.36) HorizontalRoad_02
+GlassBottle_03 (24.61, 0.19, 4.40) Ground
+GlassBottle_04 (-25.39, 0.19, -1.44) Ground
+GlassBottle_05 (-24.13, 0.19, 24.95) Ground
+GlassBottle_06 (18.27, 0.29, -22.66) HorizontalRoad_02
+Level1_CleanCity total 75
+GlassBottle_01 (0.95, 0.29, 12.23) Continuous road bed
+GlassBottle_02 (-0.04, 0.29, -13.30) Continuous road bed
+GlassBottle_03 (24.00, 0.29, 2.10) Continuous road bed
+GlassBottle_04 (-25.39, 0.29, -1.44) Continuous road bed
+GlassBottle_05 (-29.90, 0.29, 24.00) Continuous road bed
+GlassBottle_06 (18.00, 0.29, -29.90) Continuous road bed
+Level1_PollutedCity total 75
+Complete

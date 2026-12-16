@@ -1,0 +1,16 @@
+Started
+PlasticBottle 18
+SodaCan 16
+Newspaper 19
+CardboardBox 16
+GlassBottle 6
+Trial 1
+Spawn 75 min 1.70202 max 1.947
+Pad Center: (-23.99, 0.10, -4.46), Extents: (2.50, 0.05, 2.50) peak 6.987315 on pad 29 below ground 0 moving 0 max horizontal distance 6.5425 lives 5 sorted 0
+Trial 2
+Spawn 75 min 1.706498 max 1.946973
+Pad Center: (-23.99, 0.10, -4.46), Extents: (2.50, 0.05, 2.50) peak 6.29437 on pad 21 below ground 0 moving 3 max horizontal distance 6.890121 lives 5 sorted 0
+Trial 3
+Spawn 75 min 1.709398 max 1.943659
+Pad Center: (-23.99, 0.10, -4.46), Extents: (2.50, 0.05, 2.50) peak 5.992652 on pad 29 below ground 0 moving 0 max horizontal distance 8.07065 lives 5 sorted 0
+Finished
