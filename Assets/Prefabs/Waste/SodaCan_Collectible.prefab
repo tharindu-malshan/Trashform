@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1870096625364597846}
   - component: {fileID: 1844015295017362689}
   - component: {fileID: 992809175782758029}
+  - component: {fileID: 3855161568566504698}
   m_Layer: 0
   m_Name: SodaCan_Collectible
   m_TagString: Untagged
@@ -154,9 +155,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20f34473b01d16d47a21160e54103267, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WasteCollector
+  wasteType: 2
+  wasteItemType: 1
   animationDuration: 0.3
   riseHeight: 0.5
   collectSound: {fileID: 8300000, guid: 0669be728b817db46980242215c23386, type: 3}
+--- !u!114 &3855161568566504698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1022677538365233202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d5149e746ec8f24383b8dcd54707571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WasteItem
+  wasteType: 2
+  isSorted: 0
+  wrongSortCounted: 0
 --- !u!1001 &8326496200354207002
 PrefabInstance:
   m_ObjectHideFlags: 0
