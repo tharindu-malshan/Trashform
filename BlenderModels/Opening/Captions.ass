@@ -1,0 +1,17 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,Arial,31,&H00F2FBFF,&H00FFFFFF,&H80102125,&H92051115,0,0,0,0,100,100,0.7,0,1,1.4,1,2,48,48,34,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.10,0:00:06.40,Main,,0,0,0,,{\fad(750,650)}Every morning, this city woke to birdsong.
+Dialogue: 0,0:00:09.85,0:00:12.45,Main,,0,0,0,,{\fad(250,380)}It was just one bottle.
+Dialogue: 0,0:00:17.65,0:00:21.70,Main,,0,0,0,,{\fad(450,500)}Then everyone said the same thing.
+Dialogue: 0,0:00:25.65,0:00:29.80,Main,,0,0,0,,{\fad(500,500)}We could barely hear the birds anymore.
+Dialogue: 0,0:00:33.20,0:00:36.65,Main,,0,0,0,,{\fad(450,400)}So I started with one bottle.

@@ -1,0 +1,28 @@
+Test started
+Frame -1 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 155 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 203 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 251 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 299 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 347 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 396 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 444 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 492 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 540 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 588 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 636 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 684 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 732 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 780 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 828 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 876 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 924 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 972 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 1020 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 1068 audio tracks 1 scale 0 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity

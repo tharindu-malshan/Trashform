@@ -1,0 +1,14 @@
+Test started
+Frame -1 audio tracks 0 scale 0 level Level1_PollutedCity
+Frame 71 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 119 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 167 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 215 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 263 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 311 audio tracks 1 scale 0 level Level1_PollutedCity
+Frame 359 audio tracks 1 scale 0 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
+No video scale 1 level Level1_PollutedCity
