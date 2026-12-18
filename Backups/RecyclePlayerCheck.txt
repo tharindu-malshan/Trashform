@@ -1,0 +1,7 @@
+Scene Level2_Recycle
+Floor SortingArea_Marker at (-23.99, 0.10, -9.21)
+Model TRASHFORM_Player animator TRASHFORM_PlayerAnimator (UnityEngine.AnimatorController) at (-23.99, 0.11, -9.21)
+Saved
+Grounded True pos (-23.99, 0.11, -9.21) idle True animator TRASHFORM_PlayerAnimator (UnityEngine.AnimatorController) follow True waste 75
+Moved (0.80, 0.07, 0.00) walking True viewport (0.50, 0.45, 7.15)
+Stopped True grounded True camera (-23.99, 5.38, -15.01)
