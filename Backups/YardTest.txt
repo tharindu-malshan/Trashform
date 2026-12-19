@@ -1,0 +1,15 @@
+Start
+Bale_Storage Center: (0.00, 2.42, -8.15), Extents: (34.21, 2.42, 17.61)
+Floor_Graphics Center: (-0.64, 0.07, -6.75), Extents: (29.60, 0.06, 23.25)
+Freight Center: (0.00, 2.78, -10.94), Extents: (34.03, 2.71, 20.68)
+Perimeter Center: (0.59, 10.77, 0.02), Extents: (89.33, 12.77, 89.24)
+Process_Plant Center: (-3.03, 4.32, 3.17), Extents: (31.54, 4.32, 9.68)
+Recovery_Hall Center: (0.00, 5.16, 22.91), Extents: (34.85, 5.16, 10.00)
+Sorting_Station Center: (-24.05, 2.54, -1.59), Extents: (6.70, 2.45, 7.52)
+Yard_Lighting Center: (0.00, 3.54, -8.50), Extents: (35.55, 3.55, 20.76)
+GlassBin_Trigger Glass Center: (-20.19, 2.30, 3.89), Extents: (0.97, 0.50, 0.91)
+PlasticBin_Trigger Plastic Center: (-29.23, 2.00, 3.89), Extents: (1.00, 0.50, 0.81)
+PaperBin_Trigger Paper Center: (-26.01, 2.30, 3.90), Extents: (0.94, 0.50, 0.80)
+MetalBin_Trigger Metal Center: (-23.00, 2.51, 3.94), Extents: (1.12, 0.50, 0.95)
+Saved
+Items 75 on pad 75 grounded True
