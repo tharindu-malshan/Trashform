@@ -10,9 +10,13 @@ public sealed class OpeningCinematic : MonoBehaviour
     private RawImage screen;
     private RenderTexture target;
     private float previousTimeScale;
-    private float lastProgress;
+    private float stalledSeconds;
     private long lastFrame = -1;
     private bool finished;
+    private bool playing;
+    private bool paused;
+    private bool hasFocus;
+    private float skipHeld;
 
     // Runs once at application startup. Reloading Level 1 does not replay the film.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -26,7 +30,7 @@ public sealed class OpeningCinematic : MonoBehaviour
     private void Awake()
     {
         previousTimeScale = Time.timeScale;
-        lastProgress = Time.realtimeSinceStartup;
+        stalledSeconds = 0f;
         try
         {
             var canvas = GetComponent<Canvas>();
@@ -50,13 +54,13 @@ public sealed class OpeningCinematic : MonoBehaviour
             fit.aspectRatio = 16f / 9f;
             var hint = Create<Text>("Skip hint");
             hint.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hint.text = "SPACE   /   SKIP";
+            hint.text = "HOLD SPACE TO SKIP";
             hint.fontSize = 16;
             hint.alignment = TextAnchor.MiddleRight;
             hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = Vector2.right;
             hint.rectTransform.pivot = Vector2.right;
             hint.rectTransform.anchoredPosition = new Vector2(-24, 16);
-            hint.rectTransform.sizeDelta = new Vector2(170, 32);
+            hint.rectTransform.sizeDelta = new Vector2(220, 32);
             hint.gameObject.AddComponent<Shadow>();
 
             target = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32);
@@ -74,7 +78,9 @@ public sealed class OpeningCinematic : MonoBehaviour
             video.loopPointReached += OnEnd;
             video.errorReceived += OnError;
             Time.timeScale = 0f;
-            video.Play();
+            hasFocus = Application.isFocused;
+            if (video.canSetSkipOnDrop) video.skipOnDrop = false;
+            video.Prepare();
         }
         catch (System.Exception error)
         {
@@ -93,29 +99,68 @@ public sealed class OpeningCinematic : MonoBehaviour
     private void Update()
     {
         if (finished) return;
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape))
+        if (!hasFocus || paused || !Application.isFocused)
         {
+            PauseFilm();
+            return;
+        }
+        // Start only from the game loop, after the decoder and view are ready.
+        if (!playing && video.isPrepared)
+        {
+            if (lastFrame < 0 && video.canSetTime) video.time = 0;
+            video.Play();
+            playing = true;
+            stalledSeconds = 0f;
+            return;
+        }
+        bool holding = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.Escape);
+        skipHeld = holding && Application.isFocused && screen.enabled
+            ? skipHeld + Mathf.Min(Time.unscaledDeltaTime, .1f) : 0f;
+        if (skipHeld >= .75f)
+        {
+            Debug.Log("Opening skipped by player at frame " + video.frame);
             Finish();
             return;
         }
         if (video.frame >= 0 && video.frame != lastFrame)
         {
+            if (lastFrame < 0) Debug.Log($"Opening first displayed frame {video.frame}");
             screen.enabled = true;
             lastFrame = video.frame;
-            lastProgress = Time.realtimeSinceStartup;
+            stalledSeconds = 0f;
         }
-        else if (Time.realtimeSinceStartup - lastProgress > 10f)
+        else if (Application.isFocused)
         {
-            OnError(video, "Playback stalled");
+            // A suspended editor can report the entire background interval in one update.
+            stalledSeconds += Mathf.Min(Time.unscaledDeltaTime, .1f);
+            if (stalledSeconds > 10f) OnError(video, "Playback stalled");
         }
     }
 
-    private void OnApplicationPause(bool paused)
+    private void OnApplicationFocus(bool focused)
     {
-        if (!paused) lastProgress = Time.realtimeSinceStartup;
+        hasFocus = focused;
+        if (!focused) PauseFilm();
     }
 
-    private void OnEnd(VideoPlayer source) => Finish();
+    private void OnApplicationPause(bool value)
+    {
+        paused = value;
+        if (paused) PauseFilm();
+    }
+
+    private void PauseFilm()
+    {
+        stalledSeconds = skipHeld = 0f;
+        if (!playing || finished || !video) return;
+        playing = false;
+        video.Pause();
+    }
+    private void OnEnd(VideoPlayer source)
+    {
+        Debug.Log($"Opening ended at frame {source.frame} of {source.frameCount}");
+        Finish();
+    }
 
     private void OnError(VideoPlayer source, string message)
     {
