@@ -6,33 +6,44 @@ public class PlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 5f;
     public float gravity = -9.81f;
+    [Min(0f)] public float jumpHeight = 1.2f;
 
     private CharacterController controller;
     private float verticalVelocity;
+    private WastePickup pickup;
 
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        pickup = GetComponent<WastePickup>();
     }
 
     void Update()
     {
+        // The opening cinematic uses Space to skip while gameplay is paused.
+        if (Time.timeScale == 0f) return;
+
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
 
         Vector3 move = new Vector3(horizontal, 0, vertical);
-        move = Vector3.ClampMagnitude(move, 1f);
+        bool reaching = pickup && pickup.PickingUp;
+        move = reaching ? Vector3.zero : Vector3.ClampMagnitude(move, 1f);
 
-        if (controller.isGrounded && verticalVelocity < 0)
+        if (controller.isGrounded && verticalVelocity <= 0f)
         {
-            verticalVelocity = -2f;
+            verticalVelocity = !reaching && Input.GetKeyDown(KeyCode.Space)
+                ? Mathf.Sqrt(-2f * gravity * jumpHeight)
+                : -2f;
         }
 
-        verticalVelocity += gravity * Time.deltaTime;
-
+        float dt = Time.deltaTime;
         Vector3 velocity = move * moveSpeed;
-        velocity.y = verticalVelocity;
+        velocity.y = verticalVelocity + 0.5f * gravity * dt;
+        verticalVelocity += gravity * dt;
 
-        controller.Move(velocity * Time.deltaTime);
+        CollisionFlags hits = controller.Move(velocity * dt);
+        if ((hits & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
+            verticalVelocity = 0f;
     }
 }

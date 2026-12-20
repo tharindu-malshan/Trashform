@@ -20,8 +20,11 @@ public class RecyclingBin : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        WasteItem waste =
-            other.GetComponentInParent<WasteItem>();
+        Sort(other.GetComponentInParent<WasteItem>());
+    }
+
+    public void Sort(WasteItem waste)
+    {
 
         if (waste == null || waste.isSorted)
             return;
@@ -32,11 +35,12 @@ public class RecyclingBin : MonoBehaviour
             return;
         }
 
+        if (sortingManager.GameEnded) return;
         if (waste.wasteType == acceptedWasteType)
         {
             waste.MarkAsSorted();
 
-            sortingManager.CorrectSort();
+            sortingManager.CorrectSort(waste, this);
         }
         else
         {

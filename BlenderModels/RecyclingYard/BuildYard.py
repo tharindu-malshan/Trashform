@@ -202,7 +202,7 @@ for i,x in enumerate(range(-30,32,10)):
     box('Dark',x,y+s*1.52,z+t*1.24,8.04,.2,.14)
  box('Ivory',x+2.9,y+1.61,1.91,1.05,.04,.7)
 # parked electric forklift
-for x,y in [(-9,8.3),(2,-23)]:
+for x,y in [(-4,4),(2,-23)]:
  box('Ink',x,y,.56,1.74,2.73,.61);box('Amber',x,y+.45,1.04,1.88,1.97,.68)
  box('Dark',x,y+.35,1.55,.91,.65,.38);box('Ink',x,y+.68,1.91,.91,.19,.83)
  for s in [-1,1]:

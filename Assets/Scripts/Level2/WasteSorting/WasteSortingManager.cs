@@ -26,6 +26,23 @@ public class WasteSortingManager : MonoBehaviour
     public TMP_Text livesText;
 
     private bool gameEnded = false;
+    public bool GameEnded => gameEnded;
+
+    private RecyclingConveyor conveyor;
+
+    private void Awake()
+    {
+        var belt = GameObject.Find("Recycling_ConveyorBelt");
+        if (!belt) return;
+        conveyor = belt.AddComponent<RecyclingConveyor>();
+        conveyor.enabled = false;
+        if (!conveyor.Setup(this))
+        {
+            Debug.LogWarning("Conveyor model or factory door missing. Sorting will continue.", belt);
+            Destroy(conveyor);
+            conveyor = null;
+        }
+    }
 
     private void Start()
     {
@@ -43,7 +60,7 @@ public class WasteSortingManager : MonoBehaviour
         UpdateHUD();
     }
 
-    public void CorrectSort()
+    public void CorrectSort(WasteItem item, RecyclingBin bin)
     {
         if (gameEnded) return;
 
@@ -54,7 +71,14 @@ public class WasteSortingManager : MonoBehaviour
 
         UpdateHUD();
 
-        if (sortedWasteItems >= totalWasteItems)
+        if (conveyor) conveyor.Store(item, bin);
+        else Destroy(item.gameObject);
+        CheckCompletion();
+    }
+
+    public void CheckCompletion()
+    {
+        if (!gameEnded && sortedWasteItems >= totalWasteItems && (!conveyor || conveyor.Delivered == totalWasteItems))
         {
             LevelComplete();
         }
