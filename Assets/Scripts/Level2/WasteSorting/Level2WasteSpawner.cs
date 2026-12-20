@@ -22,6 +22,13 @@ public class Level2WasteSpawner : MonoBehaviour
     [Header("Sorting Manager")]
     public WasteSortingManager sortingManager;
 
+    private void Awake()
+    {
+        var player = FindFirstObjectByType<PlayerMovement>();
+        if (player && !player.TryGetComponent<WastePickup>(out _))
+            player.gameObject.AddComponent<WastePickup>();
+    }
+
     private IEnumerator Start()
     {
         var inventory = WasteInventoryManager.Instance;

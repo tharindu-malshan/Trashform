@@ -364,6 +364,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
   gravity: -9.81
+  jumpHeight: 1.2
 --- !u!143 &66223817
 CharacterController:
   m_ObjectHideFlags: 0
@@ -6364,6 +6365,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 1d87afb15415ebd4f8f6391798b6d262, type: 3}
       propertyPath: m_Name
       value: Freight
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 1d87afb15415ebd4f8f6391798b6d262, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
