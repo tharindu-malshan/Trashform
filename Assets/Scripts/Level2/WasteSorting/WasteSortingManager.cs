@@ -25,13 +25,37 @@ public class WasteSortingManager : MonoBehaviour
     public TMP_Text scoreText;
     public TMP_Text livesText;
 
+    [Header("Time limit")]
+    [Min(1)] public int timeLimitSeconds = 120;
+    public float SecondsLeft { get; private set; }
+    private EcoHUD hud;
+    private int displayedSeconds = -1;
     private bool gameEnded = false;
     public bool GameEnded => gameEnded;
 
     private RecyclingConveyor conveyor;
+    private FactoryEntrance entrance;
+    public RecyclingAudio Sounds { get; private set; }
+    private SortingProgressHUD progress;
+
+    public void ShowProgress(System.Collections.Generic.Dictionary<WasteType, int> totals)
+    {
+        if (!scoreText || !scoreText.canvas) return;
+        progress = gameObject.AddComponent<SortingProgressHUD>();
+        progress.Build(this, totals);
+        hud.SetTotals(totals);
+    }
 
     private void Awake()
     {
+        hud = gameObject.AddComponent<EcoHUD>();
+        hud.Build(scoreText, this);
+        scoreText.enabled=false;
+        livesText.enabled=false;
+        foreach (var image in scoreText.transform.parent.GetComponentsInChildren<UnityEngine.UI.Image>())
+            if (image.transform == scoreText.transform.parent || image.transform == scoreText.transform || image.transform == livesText.transform) image.enabled=false;
+        Sounds = gameObject.AddComponent<RecyclingAudio>();
+        entrance = FindFirstObjectByType<FactoryEntrance>();
         var belt = GameObject.Find("Recycling_ConveyorBelt");
         if (!belt) return;
         conveyor = belt.AddComponent<RecyclingConveyor>();
@@ -46,6 +70,8 @@ public class WasteSortingManager : MonoBehaviour
 
     private void Start()
     {
+        SecondsLeft = Mathf.Max(1, timeLimitSeconds);
+        ShowTime();
         currentLives = maxLives;
         score = 0;
         sortedWasteItems = 0;
@@ -60,12 +86,39 @@ public class WasteSortingManager : MonoBehaviour
         UpdateHUD();
     }
 
+    private void ShowTime()
+    {
+        int seconds = Mathf.CeilToInt(SecondsLeft);
+        if (displayedSeconds == seconds) return;
+        displayedSeconds = seconds;
+        if (seconds > 0 && seconds <= 10) Sounds.Play("Tick");
+    }
+
+    private void LateUpdate()
+    {
+        // Once the player starts recycling, the automatic delivery cannot time out.
+        if (gameEnded || (conveyor && (conveyor.Running || conveyor.Delivered >= totalWasteItems)))
+        {
+            if (progress) progress.Hide();
+            return;
+        }
+        SecondsLeft = Mathf.Max(0f, SecondsLeft - Time.deltaTime);
+        ShowTime();
+        if (SecondsLeft > 0f) return;
+        gameEnded = true;
+        Debug.Log("Recycling time expired. Restarting Level 2.");
+        RestartLevel();
+    }
+
     public void CorrectSort(WasteItem item, RecyclingBin bin)
     {
         if (gameEnded) return;
 
+        Sounds.Play("Correct");
         score += pointsPerCorrectSort;
         sortedWasteItems++;
+        hud.Record(bin.acceptedWasteType);
+        if (progress) progress.Record(bin.acceptedWasteType);
 
         Debug.Log("Correct Sorting! Score: " + score);
 
@@ -80,7 +133,10 @@ public class WasteSortingManager : MonoBehaviour
     {
         if (!gameEnded && sortedWasteItems >= totalWasteItems && (!conveyor || conveyor.Delivered == totalWasteItems))
         {
-            LevelComplete();
+            if (entrance && conveyor && !entrance.AllDone)
+                entrance.Unlock(this);
+            else
+                LevelComplete();
         }
     }
 
@@ -88,6 +144,7 @@ public class WasteSortingManager : MonoBehaviour
     {
         if (gameEnded) return;
 
+        Sounds.Play("Wrong");
         currentLives--;
 
         Debug.Log("Wrong Sorting! Lives: " + currentLives);
@@ -102,12 +159,9 @@ public class WasteSortingManager : MonoBehaviour
 
     private void UpdateHUD()
     {
-        if (scoreText != null)
-            scoreText.text = "SCORE: " + score;
-
-        if (livesText != null)
-            livesText.text = "LIVES: " + currentLives;
+        hud.Refresh();
     }
+
 
     private void GameOver()
     {
@@ -115,18 +169,17 @@ public class WasteSortingManager : MonoBehaviour
 
         Debug.Log("GAME OVER!");
 
-        if (gameOverPanel != null)
-            gameOverPanel.SetActive(true);
+        hud.Complete(totalWasteItems, true);
     }
 
     private void LevelComplete()
     {
         gameEnded = true;
 
+        Sounds.Play("Victory");
         Debug.Log("LEVEL 2 COMPLETED!");
 
-        if (levelCompletePanel != null)
-            levelCompletePanel.SetActive(true);
+        hud.Complete(totalWasteItems);
     }
 
     public void RestartLevel()

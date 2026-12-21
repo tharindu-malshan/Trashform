@@ -22,6 +22,18 @@ public class Level2WasteSpawner : MonoBehaviour
     [Header("Sorting Manager")]
     public WasteSortingManager sortingManager;
 
+#if UNITY_EDITOR
+    // Set once per Play session, including when domain reload is disabled.
+    // A timer restart should keep the same test setup.
+    private static bool startedInLevel2;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void DetectTestScene()
+    {
+        startedInLevel2 = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Level2_Recycle";
+    }
+#endif
+
     private void Awake()
     {
         var player = FindFirstObjectByType<PlayerMovement>();
@@ -32,7 +44,12 @@ public class Level2WasteSpawner : MonoBehaviour
     private IEnumerator Start()
     {
         var inventory = WasteInventoryManager.Instance;
-        if (!inventory || !platform || !spawnPoint || !sortingManager)
+        bool useTestItems = false;
+#if UNITY_EDITOR
+        useTestItems = startedInLevel2 && (!inventory || inventory.GetTotalWasteCount() == 0);
+        if (useTestItems) Debug.Log("Level 2 direct Play test: spawning five of each waste item.", this);
+#endif
+        if ((!inventory && !useTestItems) || !platform || !spawnPoint || !sortingManager)
         {
             Debug.LogWarning("Missing inventory, platform, spawn point or sorting manager.", this);
             yield break;
@@ -41,7 +58,7 @@ public class Level2WasteSpawner : MonoBehaviour
         var queue = new List<(GameObject prefab, WasteType type)>();
         void Add(GameObject prefab, WasteItemType item, WasteType type)
         {
-            int count = inventory.GetWasteCount(item);
+            int count = useTestItems ? 5 : inventory.GetWasteCount(item);
             if (count > 0 && !prefab)
             {
                 Debug.LogError("Missing prefab for " + item, this);
@@ -59,6 +76,14 @@ public class Level2WasteSpawner : MonoBehaviour
         // Count the entire inventory before the first batch can be sorted.
         sortingManager.totalWasteItems = queue.Count;
         if (queue.Count == 0) yield break;
+
+        var totals = new Dictionary<WasteType, int>();
+        foreach (var entry in queue)
+        {
+            totals.TryGetValue(entry.type, out int count);
+            totals[entry.type] = count + 1;
+        }
+        sortingManager.ShowProgress(totals);
 
         Bounds pad = platform.bounds;
         int side = Mathf.CeilToInt(Mathf.Sqrt(queue.Count));
