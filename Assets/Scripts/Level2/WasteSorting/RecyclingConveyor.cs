@@ -11,6 +11,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
     private Transform player, controls;
     private const float UseRadius = 2f;
     private bool running;
+    public bool Running => running;
     private WasteType currentBatch;
     private int batchStart, batchSize;
     private static readonly WasteType[] Order =
@@ -29,7 +30,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
 
     private bool Ready => !running && !manager.GameEnded && Pending > 0 &&
         manager.sortedWasteItems == manager.totalWasteItems && Pending == manager.totalWasteItems;
-    private bool CanStart => Ready && Distance <= UseRadius && Time.timeScale > 0f;
+    private bool CanStart => Ready && manager.SecondsLeft > 0f && Distance <= UseRadius && Time.timeScale > 0f;
     private readonly Transform[] ribs = new Transform[22];
     private int atDoor;
     private Camera monitor;
@@ -137,6 +138,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
 
     private IEnumerator ProcessBins()
     {
+        manager.Sounds.StartBelt();
         var spacing = new WaitForSeconds(.6f);
         foreach (var type in Order)
         {
@@ -156,6 +158,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
             Debug.Log($"Conveyor {type} finished: {Delivered} delivered");
             if (Pending > 0) yield return new WaitForSeconds(.8f);
         }
+        manager.Sounds.StopBelt();
         running = false;
         manager.CheckCompletion();
     }

@@ -11,11 +11,15 @@ public class WasteScoreManager : MonoBehaviour
     [Header("Waste Settings")]
     public Transform wasteParent;
 
+    private EcoHUD hud;
     private int totalWaste;
     private int collectedWaste;
 
     void Start()
     {
+        hud = gameObject.AddComponent<EcoHUD>();
+        hud.Build(wasteScoreText);
+        wasteScoreText.enabled=false;
         totalWaste = 0;
         collectedWaste = 0;
 
@@ -47,21 +51,13 @@ public class WasteScoreManager : MonoBehaviour
 
     void UpdateScoreUI()
     {
-        if (wasteScoreText != null)
-        {
-            wasteScoreText.text =
-                "Waste Collected: " +
-                collectedWaste + "/" + totalWaste;
-        }
+        hud.SetCount(collectedWaste,totalWaste);
     }
 
     void LevelCompleted()
     {
         Debug.Log("Level 1 Completed!");
 
-        if (levelCompletePanel != null)
-        {
-            levelCompletePanel.SetActive(true);
-        }
+        hud.Complete(totalWaste);
     }
 }
