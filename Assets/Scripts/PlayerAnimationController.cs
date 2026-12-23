@@ -52,6 +52,7 @@ public class PlayerAnimationController : MonoBehaviour
     private readonly Transform[] joints = new Transform[jointNames.Length];
     private readonly Quaternion[] basePose = new Quaternion[jointNames.Length];
     private readonly Quaternion[] standingPose = new Quaternion[6];
+    public bool MenuIdle { get; set; }
     private float standWeight;
     private float airWeight;
     private float landing;
@@ -125,9 +126,9 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void AlignFeet(bool walking)
     {
-        bool standing = !walking && controller && controller.isGrounded;
+        bool standing = MenuIdle || (!walking && controller && controller.isGrounded);
         standWeight = Mathf.MoveTowards(standWeight, standing ? 1f : 0f,
-            Time.deltaTime * (standing ? 5f : 10f));
+            (MenuIdle ? Time.unscaledDeltaTime : Time.deltaTime) * (standing ? 5f : 10f));
         if (standWeight <= 0f) return;
 
         // Blend away the stride baked into Idle, keeping the soles level.

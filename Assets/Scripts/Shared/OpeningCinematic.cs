@@ -18,9 +18,7 @@ public sealed class OpeningCinematic : MonoBehaviour
     private bool hasFocus;
     private float skipHeld;
 
-    // Runs once at application startup. Reloading Level 1 does not replay the film.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void StartOpening()
+    public static void StartOpening()
     {
         if (SceneManager.GetActiveScene().name != "Level1_PollutedCity") return;
         var overlay = new GameObject("TRASHFORM Opening", typeof(RectTransform), typeof(Canvas));
