@@ -47,7 +47,7 @@ public class PlayerAnimationController : MonoBehaviour
     private CharacterController controller;
     private static readonly string[] jointNames = {
         "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
-        "Spine", "LeftUpperArm", "LeftForearm", "RightUpperArm", "RightForearm"
+        "Spine", "LeftUpperArm", "LeftForearm", "RightUpperArm", "RightForearm", "LeftHand", "RightHand"
     };
     private readonly Transform[] joints = new Transform[jointNames.Length];
     private readonly Quaternion[] basePose = new Quaternion[jointNames.Length];
@@ -92,6 +92,55 @@ public class PlayerAnimationController : MonoBehaviour
         lower = Mathf.Lerp(lower, 113f, swing);
         PointSegment(joints[9], joints[10], upper, weight);
         PointSegment(joints[10], hand, lower, weight);
+    }
+
+    // Apply after locomotion. RestorePose removes the offsets before the next animation sample.
+    public void PoseCargo(Vector3 centre, float halfWidth, float weight, float squat, float lean)
+    {
+        Vector3 middle=centre-transform.forward*.095f;
+        Vector3 spread=transform.right*(halfWidth+.048f);
+        PoseHands(middle+spread,middle-spread,weight,squat,lean);
+    }
+
+    public void PoseHands(Vector3 rightGrip, Vector3 leftGrip, float weight, float squat, float lean)
+    {
+        if (!enabled || weight<=0 || !joints[11] || !joints[12]) return;
+        posed=true;
+        if(squat>0){
+            float angle=46f*squat;
+            modelPosition=playerAnimator.transform.localPosition;
+            lowered=true;
+            playerAnimator.transform.position-=Vector3.up*(.82f*(1-Mathf.Cos(angle*Mathf.Deg2Rad)));
+            for(int i=0;i<=3;i+=3){
+                Bend(i,-angle);Bend(i+1,2*angle);Bend(i+2,-angle);
+            }
+        }
+        Bend(6,lean);
+        Reach(joints[7],joints[8],joints[11]);
+        Reach(joints[9],joints[10],joints[12]);
+
+        void Reach(Transform shoulder,Transform elbow,Transform hand){
+            var side=transform.right*Mathf.Sign(Vector3.Dot(shoulder.position-transform.position,transform.right));
+            var wrist=Vector3.Dot(side,transform.right)>0 ? rightGrip : leftGrip;
+            float upper=Vector3.Distance(shoulder.position,elbow.position);
+            float lower=Vector3.Distance(elbow.position,hand.position);
+            var delta=wrist-shoulder.position;
+            float length=Mathf.Clamp(delta.magnitude,Mathf.Abs(upper-lower)+.001f,upper+lower-.002f);
+            var axis=delta.normalized;
+            var pole=Vector3.ProjectOnPlane(Vector3.down+side*.32f-transform.forward*.34f,axis).normalized;
+            float along=(upper*upper-lower*lower+length*length)/(2*length);
+            var bend=axis*along+pole*Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
+            var arm=shoulder.localRotation;
+            var fore=elbow.localRotation;
+            var palm=hand.localRotation;
+            shoulder.rotation=Quaternion.FromToRotation(elbow.position-shoulder.position,bend)*shoulder.rotation;
+            var direction=axis*length-bend;
+            elbow.rotation=Quaternion.FromToRotation(hand.position-elbow.position,direction)*elbow.rotation;
+            hand.rotation=Quaternion.FromToRotation(direction,transform.forward-side*.17f)*hand.rotation;
+            shoulder.localRotation=Quaternion.Slerp(arm,shoulder.localRotation,weight);
+            elbow.localRotation=Quaternion.Slerp(fore,elbow.localRotation,weight);
+            hand.localRotation=Quaternion.Slerp(palm,hand.localRotation,weight);
+        }
     }
 
     private void PointSegment(Transform joint, Transform tip, float degrees, float weight)
@@ -217,3 +266,5 @@ public class PlayerAnimationController : MonoBehaviour
         previousPosition = transform.position;
     }
 }
+
+

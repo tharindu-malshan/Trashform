@@ -21,7 +21,7 @@ public sealed class CityMenu : MonoBehaviour
     Button selected;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Boot(){
+    public static void Boot(){
         AudioListener.volume=PlayerPrefs.GetFloat("TF.Effects",1);
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="Level1_PollutedCity")return;
         new GameObject("TRASHFORM Main Menu",typeof(RectTransform)).AddComponent<CityMenu>();
@@ -149,7 +149,7 @@ public sealed class CityMenu : MonoBehaviour
     void Guide(){
         var p=Dialog("How to Play");
         Label(p,"01    CLEAN THE CITY",40,101,560,34,18,Mint,true);
-        Label(p,"Move with WASD and jump with Space.\nWalk over the litter to collect all 25 items.",40,138,560,64,21,Color.white);
+        Label(p,"WASD to move, Space to jump. Collect 25 items.\nPress E by each drain and drag litter to the bin.",40,138,560,64,21,Color.white);
         Label(p,"02    RECYCLE",40,221,560,34,18,Mint,true);
         Label(p,"Press E to pick up. Aim and left-click to throw.\nQ drops an item. Sort everything in two minutes.\nPress E at the belt, then at all four machines.",40,260,560,100,21,Color.white);
     }
@@ -182,3 +182,4 @@ public sealed class CityMenu : MonoBehaviour
     }
     void OnDestroy(){if(fade)Destroy(fade);}
 }
+

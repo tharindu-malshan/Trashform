@@ -12,6 +12,8 @@ public class WasteScoreManager : MonoBehaviour
     public Transform wasteParent;
 
     private EcoHUD hud;
+    private DrainCleaning drains;
+    private bool completed;
     private int totalWaste;
     private int collectedWaste;
 
@@ -29,6 +31,8 @@ public class WasteScoreManager : MonoBehaviour
             totalWaste++;
         }
 
+        drains=gameObject.AddComponent<DrainCleaning>();
+        drains.Setup(this,hud);
         UpdateScoreUI();
 
         if (levelCompletePanel != null)
@@ -43,10 +47,14 @@ public class WasteScoreManager : MonoBehaviour
 
         UpdateScoreUI();
 
-        if (collectedWaste >= totalWaste && totalWaste > 0)
-        {
-            LevelCompleted();
-        }
+        CheckCompletion();
+    }
+
+    public void CheckCompletion()
+    {
+        if(completed || collectedWaste<totalWaste || totalWaste==0 || drains.Cleared<DrainCleaning.Count)return;
+        completed=true;
+        LevelCompleted();
     }
 
     void UpdateScoreUI()

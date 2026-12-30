@@ -83,13 +83,18 @@ public sealed class EcoHUD : MonoBehaviour
         scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         canvas.gameObject.AddComponent<GraphicRaycaster>();
-        card=Box(canvas,"Mission",24,24,272,manager?218:104,Ink,18);
+        card=Box(canvas,"Mission",24,24,272,manager?218:162,Ink,18);
         title=Text(card,manager?"02   /   SORT WASTE":"01   /   CLEAN CITY",20,12,234,22,15,Mint);
         objective=Text(card,manager?"Sorted":"Collected",20,35,130,34,24,Color.white);
         count=Text(card,"",144,35,108,34,24,Color.white,TextAlignmentOptions.Right);
         Box(card,"Track",20,79,232,8,Track,4);
         bar=Box(card,"Progress",20,79,0,8,Mint,4);
-        if(!manager)return;
+        if(!manager){
+            Text(card,"Drains cleared",20,98,174,26,19,Color.white);
+            rows[0]=Text(card,"0 / 3",186,98,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[1]=Text(card,"",20,126,234,26,16,Dim);
+            return;
+        }
         gate=FindFirstObjectByType<FactoryEntrance>();
 
         for(int i=0;i<4;i++){
@@ -118,6 +123,11 @@ public sealed class EcoHUD : MonoBehaviour
         Refresh();
     }
     public void Record(WasteType type){sorted[(int)type]++;}
+    public void DrainStatus(int cleared,string hint,bool cleaning){
+        if(card.gameObject.activeSelf==cleaning)card.gameObject.SetActive(!cleaning);
+        rows[0].text=cleared+" / "+DrainCleaning.Count;
+        rows[1].text=hint;
+    }
     public void SetCount(int done,int total){
         count.text=done+" / "+total;
         target=total>0?Mathf.Clamp01((float)done/total):0;
@@ -199,13 +209,16 @@ public sealed class EcoHUD : MonoBehaviour
             Row(3,"Machines",(gate?gate.Finished:0)+" / 4");
         }else{
             Row(0,"Waste collected",total+" / "+total);
-            Row(1,"City cleanup","100%");
+            Row(1,"Drains cleared","3 / 3");
             Row(2,"Next mission","Recycling");
             Row(3,"Items to sort",total.ToString());
         }
         ButtonAt(p,"Replay",32,false,()=>Load(SceneManager.GetActiveScene().name,!manager));
-        if(!failed) ButtonAt(p,manager?"New Game":"Next Level",245,true,()=>
-            Load(manager?"Level1_PollutedCity":"Level2_Recycle",manager!=null));
+        if(!failed) ButtonAt(p,"Next Level",245,true,()=>
+        {
+            if(manager) CargoMission.Dispatch(sorted);
+            Load(manager?"Level3_Rebuild":"Level2_Recycle",false);
+        });
         else ButtonAt(p,"New Game",245,true,()=>Load("Level1_PollutedCity",true));
         Time.timeScale=0;
         StartCoroutine(Celebrate(p,icons,stars));
