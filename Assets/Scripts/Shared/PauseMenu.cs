@@ -44,6 +44,7 @@ public sealed class PauseMenu : MonoBehaviour
         previousCursor = Cursor.visible;
         previousLock = Cursor.lockState;
         speed = Time.timeScale;
+        CityAudio.Live?.Click();
         paused = true;
         opened = Time.unscaledTime;
         Time.timeScale = 0;
@@ -56,6 +57,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     public void Resume(){
         if(!paused)return;
+        CityAudio.Live?.Click();
         paused = false;
         Time.timeScale = speed;
         AudioListener.pause = previousAudio;

@@ -12,13 +12,16 @@ public class WasteScoreManager : MonoBehaviour
     public Transform wasteParent;
 
     private EcoHUD hud;
-    private DrainCleaning drains;
+    [SerializeField] private DrainCleaning drains;
+    [SerializeField] private AnimalRescue rescue;
+    [SerializeField] private StreetCleaning washing;
     private bool completed;
     private int totalWaste;
     private int collectedWaste;
 
     void Start()
     {
+        gameObject.AddComponent<CityAudio>();
         hud = gameObject.AddComponent<EcoHUD>();
         hud.Build(wasteScoreText);
         wasteScoreText.enabled=false;
@@ -31,8 +34,9 @@ public class WasteScoreManager : MonoBehaviour
             totalWaste++;
         }
 
-        drains=gameObject.AddComponent<DrainCleaning>();
         drains.Setup(this,hud);
+        rescue.Setup(this,hud);
+        washing.Setup(this,hud);
         UpdateScoreUI();
 
         if (levelCompletePanel != null)
@@ -40,6 +44,8 @@ public class WasteScoreManager : MonoBehaviour
             levelCompletePanel.SetActive(false);
         }
     }
+
+    public float Fraction => collectedWaste / (float)Mathf.Max(1,totalWaste);
 
     public void CollectWaste()
     {
@@ -52,7 +58,7 @@ public class WasteScoreManager : MonoBehaviour
 
     public void CheckCompletion()
     {
-        if(completed || collectedWaste<totalWaste || totalWaste==0 || drains.Cleared<DrainCleaning.Count)return;
+        if(completed || collectedWaste<totalWaste || totalWaste==0 || drains.Cleared<DrainCleaning.Count || !rescue.Complete || !washing.Complete)return;
         completed=true;
         LevelCompleted();
     }
@@ -66,6 +72,7 @@ public class WasteScoreManager : MonoBehaviour
     {
         Debug.Log("Level 1 Completed!");
 
+        CityAudio.Live?.Finish();
         hud.Complete(totalWaste);
     }
 }

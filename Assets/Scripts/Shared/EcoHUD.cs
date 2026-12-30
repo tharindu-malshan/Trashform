@@ -16,7 +16,7 @@ public sealed class EcoHUD : MonoBehaviour
     Sprite pill,star,heart;
     RectTransform canvas,card,bar,modal;
     TMP_Text title,objective,count,clock,points;
-    readonly TMP_Text[] rows=new TMP_Text[4];
+    readonly TMP_Text[] rows=new TMP_Text[6];
     readonly int[] sorted=new int[4], totals=new int[4];
     Image[] hearts;
     WasteSortingManager manager;
@@ -83,7 +83,7 @@ public sealed class EcoHUD : MonoBehaviour
         scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         canvas.gameObject.AddComponent<GraphicRaycaster>();
-        card=Box(canvas,"Mission",24,24,272,manager?218:162,Ink,18);
+        card=Box(canvas,"Mission",24,24,272,manager?218:286,Ink,18);
         title=Text(card,manager?"02   /   SORT WASTE":"01   /   CLEAN CITY",20,12,234,22,15,Mint);
         objective=Text(card,manager?"Sorted":"Collected",20,35,130,34,24,Color.white);
         count=Text(card,"",144,35,108,34,24,Color.white,TextAlignmentOptions.Right);
@@ -93,6 +93,14 @@ public sealed class EcoHUD : MonoBehaviour
             Text(card,"Drains cleared",20,98,174,26,19,Color.white);
             rows[0]=Text(card,"0 / 3",186,98,66,26,19,Mint,TextAlignmentOptions.Right);
             rows[1]=Text(card,"",20,126,234,26,16,Dim);
+            Box(card,"Divider",20,155,232,1,Track);
+            Text(card,"Dogs rescued",20,161,174,26,19,Color.white);
+            rows[2]=Text(card,"0 / 2",186,161,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[3]=Text(card,"",20,188,234,26,16,Dim);
+            Box(card,"Divider",20,217,232,1,Track);
+            Text(card,"Streets washed",20,223,174,26,19,Color.white);
+            rows[4]=Text(card,"0 / 3",186,223,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[5]=Text(card,"",20,249,234,26,16,Dim);
             return;
         }
         gate=FindFirstObjectByType<FactoryEntrance>();
@@ -123,6 +131,16 @@ public sealed class EcoHUD : MonoBehaviour
         Refresh();
     }
     public void Record(WasteType type){sorted[(int)type]++;}
+    public void WashStatus(int done,string hint,bool washing){
+        if(card.gameObject.activeSelf==washing)card.gameObject.SetActive(!washing);
+        rows[4].text=done+" / 3";
+        rows[5].text=hint;
+    }
+    public void PetStatus(int saved,string hint,bool rescuing){
+        if(card.gameObject.activeSelf==rescuing)card.gameObject.SetActive(!rescuing);
+        rows[2].text=saved+" / 2";
+        rows[3].text=hint;
+    }
     public void DrainStatus(int cleared,string hint,bool cleaning){
         if(card.gameObject.activeSelf==cleaning)card.gameObject.SetActive(!cleaning);
         rows[0].text=cleared+" / "+DrainCleaning.Count;
@@ -210,8 +228,8 @@ public sealed class EcoHUD : MonoBehaviour
         }else{
             Row(0,"Waste collected",total+" / "+total);
             Row(1,"Drains cleared","3 / 3");
-            Row(2,"Next mission","Recycling");
-            Row(3,"Items to sort",total.ToString());
+            Row(2,"Dogs rescued","2 / 2");
+            Row(3,"Streets washed","3 / 3");
         }
         ButtonAt(p,"Replay",32,false,()=>Load(SceneManager.GetActiveScene().name,!manager));
         if(!failed) ButtonAt(p,"Next Level",245,true,()=>

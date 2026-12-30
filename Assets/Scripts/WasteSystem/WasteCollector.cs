@@ -57,7 +57,9 @@ public class WasteCollector : MonoBehaviour
             }
 
             // Play collection sound
-            if (collectSound != null)
+            if (CityAudio.Live && scoreManager)
+                CityAudio.Live.Collect(collectSound, scoreManager.Fraction);
+            else if (collectSound != null)
             {
                 AudioSource.PlayClipAtPoint(
                     collectSound,

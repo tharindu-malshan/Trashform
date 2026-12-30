@@ -149,7 +149,7 @@ public sealed class CityMenu : MonoBehaviour
     void Guide(){
         var p=Dialog("How to Play");
         Label(p,"01    CLEAN THE CITY",40,101,560,34,18,Mint,true);
-        Label(p,"WASD to move, Space to jump. Collect 25 items.\nPress E by each drain and drag litter to the bin.",40,138,560,64,21,Color.white);
+        Label(p,"WASD to move, Space to jump. Collect 25 items.\nE to clear 3 drains, rescue 2 dogs and take the washer.\nPress E at 3 dirty streets and hold left click to spray.",40,132,560,84,19,Color.white);
         Label(p,"02    RECYCLE",40,221,560,34,18,Mint,true);
         Label(p,"Press E to pick up. Aim and left-click to throw.\nQ drops an item. Sort everything in two minutes.\nPress E at the belt, then at all four machines.",40,260,560,100,21,Color.white);
     }
