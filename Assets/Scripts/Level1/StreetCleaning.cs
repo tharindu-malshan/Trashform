@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(190)]
-public sealed class StreetCleaning : MonoBehaviour
+public sealed partial class StreetCleaning : MonoBehaviour
 {
     const int W=192,H=128;
     public Transform station,gun;
@@ -137,7 +137,7 @@ public sealed class StreetCleaning : MonoBehaviour
     }
     void Use(){
         if(range>2.55f || Time.timeScale<=0 || Complete)return;
-        if(!equipped){equipped=true;CityAudio.Live?.Play("Level3/Pickup",.3f);return;}
+        if(!equipped){equipped=true;CampaignSave.Changed();CityAudio.Live?.Play("Level3/Pickup",.3f);return;}
         active=nearest;finish=0;
         eye=cam.transform.position;orientation=cam.transform.rotation;fov=cam.fieldOfView;
         following=follow.enabled;follow.enabled=false;
@@ -187,7 +187,7 @@ public sealed class StreetCleaning : MonoBehaviour
         if(!changed)return;
         if(s.Progress>=.95f){
             for(int i=0;i<s.pixels.Length;i++)if(s.pixels[i].a>0)s.pixels[i]=Wet(i);
-            s.left=0;Washed++;CityAudio.Live?.Success();finish=1.15f;StopJet();
+            s.left=0;Washed++;if(Washed==3)Achievements.Award(Badge.StreetHero);CampaignSave.Changed();CityAudio.Live?.Success();finish=1.15f;StopJet();
         }
         s.map.SetPixels32(s.pixels);s.map.Apply(false);
     }
@@ -197,6 +197,7 @@ public sealed class StreetCleaning : MonoBehaviour
         if(spray.isPlaying){spray.Stop();CityAudio.Live?.Play("Level3/Latch",.2f);}
     }
     void Leave(){
+        CampaignSave.Changed();
         StopJet();mist.Clear();
         foreach(var r in hidden)if(r)r.forceRenderingOff=false;
         hidden.Clear();cam.transform.SetPositionAndRotation(eye,orientation);cam.fieldOfView=fov;

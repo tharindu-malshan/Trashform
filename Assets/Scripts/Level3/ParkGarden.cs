@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Linq;
 
 [DefaultExecutionOrder(180)]
-public sealed class ParkGarden : MonoBehaviour
+public sealed partial class ParkGarden : MonoBehaviour
 {
     sealed class Plot {
         public Transform seed,tree,soil;
@@ -110,10 +110,10 @@ public sealed class ParkGarden : MonoBehaviour
     }
     public bool Use(){
         if(!Busy)return false;
-        if(!equipped){equipped=true;MissionAudio.Play(MissionAudio.Cue.Pickup,.32f);return true;}
+        if(!equipped){equipped=true;CampaignSave.Changed();MissionAudio.Play(MissionAudio.Cue.Pickup,.32f);return true;}
         var p=Nearest();
         if(p!=null && Range(p.Point)<=2.1f && !p.Planted){
-            p.seed.gameObject.SetActive(true);
+            p.seed.gameObject.SetActive(true);CampaignSave.Changed();
             MissionAudio.Play(MissionAudio.Cue.Dig,.48f);
         }
         return true;
@@ -171,7 +171,7 @@ public sealed class ParkGarden : MonoBehaviour
         pouring=null;
         MissionAudio.Pour(false);
         MissionAudio.Play(MissionAudio.Cue.Leaves,.19f);
-        p.seed.gameObject.SetActive(false);
+        p.seed.gameObject.SetActive(false);CampaignSave.Changed();
         p.tree.localScale=p.size*.18f;
         p.tree.gameObject.SetActive(true);
     }

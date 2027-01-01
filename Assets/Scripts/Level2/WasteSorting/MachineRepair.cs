@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class MachineRepair : MonoBehaviour
+public sealed partial class MachineRepair : MonoBehaviour
 {
     enum Step { Waiting, Toolbox, Return, Loosen, Lift, Remove, Install, Oil, CloseCover, Tighten, Ready }
     Step step;
@@ -130,7 +130,7 @@ public sealed class MachineRepair : MonoBehaviour
 
     void BreakDown()
     {
-        step=Step.Toolbox;
+        step=Step.Toolbox;CampaignSave.Changed();
         warning=new GameObject(machine.MaterialName+" drive fault").transform;
         warning.position=machine.Panel+Vector3.up*.49f;
         warning.SetParent(transform,true);
@@ -150,7 +150,7 @@ public sealed class MachineRepair : MonoBehaviour
     internal bool Interact()
     {
         if(step==Step.Toolbox && AtTools){
-            step=Step.Return;
+            step=Step.Return;CampaignSave.Changed();
             toolbox.GetChild(0).gameObject.SetActive(false);
             Sound("Pickup");
             return true;
@@ -311,7 +311,7 @@ public sealed class MachineRepair : MonoBehaviour
             if(step==Step.Tighten)bolts[hit].localPosition+=Vector3.forward*.07f;
             if(count==4){
                 if(step==Step.Tighten){
-                    step=Step.Ready;
+                    step=Step.Ready;CampaignSave.Changed();
                     machine.Repaired();
                     sounds.Play("Correct");
                     Leave();
@@ -343,7 +343,7 @@ public sealed class MachineRepair : MonoBehaviour
                 case Step.CloseCover:step=Step.Tighten;break;
             }
         }
-        Refresh();
+        Refresh();CampaignSave.Changed();
     }
 
     void OnGUI()

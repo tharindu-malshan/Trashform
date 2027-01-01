@@ -18,6 +18,7 @@ public sealed class OpeningCinematic : MonoBehaviour
     private bool hasFocus;
     private float skipHeld;
 
+    public static bool Playing {get;private set;}
     public static void StartOpening()
     {
         if (SceneManager.GetActiveScene().name != "Level1_PollutedCity") return;
@@ -27,6 +28,7 @@ public sealed class OpeningCinematic : MonoBehaviour
 
     private void Awake()
     {
+        Playing=true;
         previousTimeScale = Time.timeScale;
         stalledSeconds = 0f;
         try
@@ -166,10 +168,11 @@ public sealed class OpeningCinematic : MonoBehaviour
         Finish();
     }
 
-    private void Finish()
+    private void Finish(bool reveal=true)
     {
         if (finished) return;
         finished = true;
+        Playing=false;
         Time.timeScale = previousTimeScale;
         if (video)
         {
@@ -180,10 +183,11 @@ public sealed class OpeningCinematic : MonoBehaviour
         }
         if (target) Destroy(target);
         Destroy(gameObject);
+        if(reveal) LevelLoading.RevealCity();
     }
 
     private void OnDisable()
     {
-        if (!finished) Finish();
+        if (!finished) Finish(false);
     }
 }

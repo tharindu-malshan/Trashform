@@ -55,7 +55,7 @@ public class Level2WasteSpawner : MonoBehaviour
             yield break;
         }
 
-        var queue = new List<(GameObject prefab, WasteType type)>();
+        var queue = new List<(GameObject prefab, WasteType type, int id)>();
         void Add(GameObject prefab, WasteItemType item, WasteType type)
         {
             int count = useTestItems ? 5 : inventory.GetWasteCount(item);
@@ -64,7 +64,7 @@ public class Level2WasteSpawner : MonoBehaviour
                 Debug.LogError("Missing prefab for " + item, this);
                 return;
             }
-            for (int i = 0; i < count; i++) queue.Add((prefab, type));
+            for (int i = 0; i < count; i++) queue.Add((prefab, type,queue.Count));
         }
 
         Add(plasticBottlePrefab, WasteItemType.PlasticBottle, WasteType.Plastic);
@@ -84,6 +84,8 @@ public class Level2WasteSpawner : MonoBehaviour
             totals[entry.type] = count + 1;
         }
         sortingManager.ShowProgress(totals);
+        var save=CampaignSave.Take(2);
+        sortingManager.items=new WasteItem[queue.Count];
 
         Bounds pad = platform.bounds;
         int side = Mathf.CeilToInt(Mathf.Sqrt(queue.Count));
@@ -94,7 +96,7 @@ public class Level2WasteSpawner : MonoBehaviour
         var delay = new WaitForSeconds(Mathf.Max(.05f, batchDelay));
         for (int i = 0; i < queue.Count; i++)
         {
-            if (i > 0 && i % Mathf.Max(1, batchSize) == 0) yield return delay;
+            if (save==null && i > 0 && i % Mathf.Max(1, batchSize) == 0) yield return delay;
             int j = Random.Range(i, queue.Count);
             (queue[i], queue[j]) = (queue[j], queue[i]);
             int pick = Random.Range(0, slots.Count);
@@ -103,16 +105,17 @@ public class Level2WasteSpawner : MonoBehaviour
             float mid = (side - 1) * .5f;
             Vector3 center = pad.center + new Vector3(slot % side - mid, 0, slot / side - mid) * cell;
             center.y = spawnPoint.position.y + spawnHeight + Random.Range(-heightVariation, heightVariation);
-            Spawn(queue[i].prefab, queue[i].type, center, cell, pad.max.y);
+            sortingManager.items[queue[i].id]=Spawn(queue[i].prefab, queue[i].type, center, cell, pad.max.y);
 
             // Publish the resized, re-centered colliders before the next physics tick.
             if ((i + 1) % Mathf.Max(1, batchSize) == 0 || i + 1 == queue.Count)
                 Physics.SyncTransforms();
         }
+        if(save!=null){yield return null;sortingManager.Restore(save);}
         Debug.Log("Level 2 Waste Spawned: " + queue.Count);
     }
 
-    private static void Spawn(GameObject prefab, WasteType type, Vector3 center, float cell, float surface)
+    private static WasteItem Spawn(GameObject prefab, WasteType type, Vector3 center, float cell, float surface)
     {
         var obj = Instantiate(prefab, center, Quaternion.Euler(0, 90 * Random.Range(0, 4), 0));
         if (obj.TryGetComponent(out WasteCollector collector)) collector.enabled = false;
@@ -135,7 +138,7 @@ public class Level2WasteSpawner : MonoBehaviour
         {
             Debug.LogError("No visible mesh on " + prefab.name, obj);
             Destroy(obj);
-            return;
+            return null;
         }
 
         foreach (var col in obj.GetComponentsInChildren<Collider>()) col.enabled = false;
@@ -162,5 +165,6 @@ public class Level2WasteSpawner : MonoBehaviour
         body.linearDamping = 4f;
         body.angularDamping = 8f;
         body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        return item;
     }
 }

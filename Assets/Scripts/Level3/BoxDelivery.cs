@@ -39,7 +39,7 @@ public sealed partial class BoxDelivery : MonoBehaviour
         if(!Active || truck.Driving)return false;
         if(Open || Distance>2 || Mathf.Abs(Player.y-MapTarget.y)>2.2f)return Busy;
         if(state==State.Collect){
-            paper-=Cost;
+            paper-=Cost;CampaignSave.Changed();
             var sheets=stack.GetComponentsInChildren<Renderer>(true).Where(r=>r.name.Contains("_Sheet")).OrderBy(r=>r.bounds.center.y).ToArray();
             for(int i=0;i<sheets.Length;i++)sheets[i].enabled=i*total<paper*sheets.Length;
             if(paper==0)stack.gameObject.SetActive(false);
@@ -57,7 +57,7 @@ public sealed partial class BoxDelivery : MonoBehaviour
             displays[Finished].gameObject.SetActive(true);
             signs[Finished].gameObject.SetActive(false);
             won=Time.time;
-            Finished++;
+            Finished++;CampaignSave.Changed();
             state=State.Collect;
             MissionAudio.Play(MissionAudio.Cue.Success,.32f);
         }

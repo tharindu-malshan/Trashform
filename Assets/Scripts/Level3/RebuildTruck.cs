@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Linq;
 
 [RequireComponent(typeof(BoxCollider))]
-public sealed class RebuildTruck : MonoBehaviour
+public sealed partial class RebuildTruck : MonoBehaviour
 {
     public Transform model;
     public CharacterController driver;
@@ -42,6 +42,13 @@ public sealed class RebuildTruck : MonoBehaviour
         {
             if (cargo && cargo.HandleUse()) return;
             if (!Nearby) return;
+            Mount();
+            return;
+        }
+        ExitTruck();
+    }
+
+    internal void Mount(){
             side = transform.InverseTransformPoint(driver.transform.position).x < 0 ? -1 : 1;
             driver.gameObject.SetActive(false);
             driver.transform.position = transform.position;
@@ -49,9 +56,9 @@ public sealed class RebuildTruck : MonoBehaviour
             follow.offset = new Vector3(0,10,-8);
             Driving = true;
             Sounds.Enter();
-            return;
-        }
+    }
 
+    void ExitTruck(){
         speed = 0;
         foreach (float z in new[]{1.85f,0,-2f})
         foreach (float sign in new[]{side,-side})

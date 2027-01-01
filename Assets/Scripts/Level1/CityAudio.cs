@@ -50,6 +50,7 @@ public sealed class CityAudio : MonoBehaviour
     public void Click() => ui.PlayOneShot(clips["Menu/Select"], .32f);
     public void Success() => Play("Recycling/Correct", .28f);
 
+    public void RestoreProgress(float value)=>progress=value;
     public void Collect(AudioClip pickup, float fraction)
     {
         progress = fraction;

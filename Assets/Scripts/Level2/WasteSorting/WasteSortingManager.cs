@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 
-public class WasteSortingManager : MonoBehaviour
+public partial class WasteSortingManager : MonoBehaviour
 {
     [Header("Score Settings")]
     public int score = 0;
@@ -116,7 +116,8 @@ public class WasteSortingManager : MonoBehaviour
 
         Sounds.Play("Correct");
         score += pointsPerCorrectSort;
-        sortedWasteItems++;
+        sortedWasteItems++;CampaignSave.Changed();
+        Achievements.Sorted(sortedWasteItems,currentLives==maxLives,timeLimitSeconds-SecondsLeft);
         hud.Record(bin.acceptedWasteType);
         if (progress) progress.Record(bin.acceptedWasteType);
 
@@ -153,7 +154,7 @@ public class WasteSortingManager : MonoBehaviour
         if (gameEnded) return;
 
         Sounds.Play("Wrong");
-        currentLives--;
+        currentLives--;CampaignSave.Changed();
 
         Debug.Log("Wrong Sorting! Lives: " + currentLives);
 
@@ -192,9 +193,10 @@ public class WasteSortingManager : MonoBehaviour
 
     public void RestartLevel()
     {
+        CampaignSave.Restart();
         Time.timeScale = 1f;
 
-        SceneManager.LoadScene(
+        LevelLoading.Load(
             SceneManager.GetActiveScene().name
         );
     }

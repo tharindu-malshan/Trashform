@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class FactoryEntrance : MonoBehaviour
+public partial class FactoryEntrance : MonoBehaviour
 {
     public Transform leftDoor, rightDoor;
     public Renderer[] facade;
@@ -42,7 +42,7 @@ public class FactoryEntrance : MonoBehaviour
         owner = manager;
         repair = gameObject.AddComponent<MachineRepair>();
         repair.Setup(this, stations[Random.Range(0, stations.Length)], owner.Sounds);
-        owner.Sounds.Play("Door");
+        owner.Sounds.Play("Door");CampaignSave.Changed();
     }
 
     bool TryStartNearby()
@@ -52,7 +52,7 @@ public class FactoryEntrance : MonoBehaviour
         foreach (var station in stations)
             if (station.StartCycle(player.position))
             {
-                owner.Sounds.Play(station.MaterialName);
+                owner.Sounds.Play(station.MaterialName);CampaignSave.Changed();
                 return true;
             }
         return false;
@@ -84,11 +84,19 @@ public class FactoryEntrance : MonoBehaviour
         finished = 0;
         foreach (var station in stations)
         {
+            bool wasDone=station.Done;
             station.Tick(Time.deltaTime);
+            if(!wasDone && station.Done)CampaignSave.Changed();
             if (station.Done) finished++;
         }
         if (AllDone)
         {
+            Achievements.Award(Badge.FactoryEngineer);
+            StartDelivery();
+        }
+    }
+
+    void StartDelivery(){
             repair.ClearAisle();
             // Keep the wall to the left of the 4 m freight lane, clear only the doorway.
             var wall = transform.parent.Find("Loading bay").GetComponent<BoxCollider>();
@@ -96,7 +104,6 @@ public class FactoryEntrance : MonoBehaviour
             wall.center = new Vector3(-2f, wall.center.y, wall.center.z);
             Delivery = parked;
             Delivery.Begin(owner, stations);
-        }
     }
 
     void OnGUI()

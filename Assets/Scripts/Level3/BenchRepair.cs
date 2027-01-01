@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Linq;
 
-public sealed class BenchRepair : MonoBehaviour
+public sealed partial class BenchRepair : MonoBehaviour
 {
     enum Fault { Seat, Back, Leg }
     Fault fault;
@@ -113,7 +113,7 @@ public sealed class BenchRepair : MonoBehaviour
             if(!down)return;
             foreach(var r in broken){
                 if(!r.enabled||!Hit(r,.055f))continue;
-                r.enabled=false;
+                r.enabled=false;CampaignSave.Changed();
                 MissionAudio.Play(MissionAudio.Cue.Knock,.36f);
                 if(++removed==2){
                     part.transform.position=rest;
@@ -136,23 +136,12 @@ public sealed class BenchRepair : MonoBehaviour
             part.transform.SetPositionAndRotation(Vector3.Lerp(rest,anchor,progress),Quaternion.Slerp(restRotation,original,progress));
             if(!up)return;
             if(progress<.76f||Vector3.Distance(delta,movement)>.23f){ResetDrag();return;}
-            dragging=false;part.transform.SetPositionAndRotation(anchor,original);
+            dragging=false;part.transform.SetPositionAndRotation(anchor,original);CampaignSave.Changed();
             MissionAudio.Play(MissionAudio.Cue.Knock,.46f);
             if(fault==Fault.Seat)Finish();
             else if(fault==Fault.Leg)phase=Phase.Clamp;
             else{
-                phase=Phase.Bolts;
-                for(int i=0;i<2;i++){
-                    var bolt=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    bolt.GetComponent<Collider>().enabled=false;
-                    bolt.transform.position=focus+Vector3.right*(i==0?-.74f:.74f)+front*.046f;
-                    bolt.transform.rotation=Quaternion.FromToRotation(Vector3.up,front);
-                    bolt.transform.localScale=new Vector3(.085f,.025f,.085f);
-                    bolt.transform.SetParent(transform,true);
-                    bolts[i]=bolt.GetComponent<Renderer>();
-                    bolts[i].sharedMaterial=part.sharedMaterial;
-                    Tint(bolts[i],new Color(1,.59f,.05f));
-                }
+                FitBolts();
             }
             return;
         }
@@ -166,10 +155,24 @@ public sealed class BenchRepair : MonoBehaviour
                 bolt.transform.position-=front*.022f;
                 bolts[System.Array.IndexOf(bolts,bolt)]=null;
                 MissionAudio.Play(MissionAudio.Cue.Fasten,.27f);
-                if(++tight==2)Finish();
+                CampaignSave.Changed();if(++tight==2)Finish();
                 break;
             }
         }
+    }
+    void FitBolts(){
+                phase=Phase.Bolts;
+                for(int i=0;i<2;i++){
+                    var bolt=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    bolt.GetComponent<Collider>().enabled=false;
+                    bolt.transform.position=focus+Vector3.right*(i==0?-.74f:.74f)+front*.046f;
+                    bolt.transform.rotation=Quaternion.FromToRotation(Vector3.up,front);
+                    bolt.transform.localScale=new Vector3(.085f,.025f,.085f);
+                    bolt.transform.SetParent(transform,true);
+                    bolts[i]=bolt.GetComponent<Renderer>();
+                    bolts[i].sharedMaterial=part.sharedMaterial;
+                    Tint(bolts[i],new Color(1,.59f,.05f));
+                }
     }
     static void Tint(Renderer r,Color c){
         var props=new MaterialPropertyBlock();

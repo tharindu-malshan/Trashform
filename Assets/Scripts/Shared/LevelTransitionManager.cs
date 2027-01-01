@@ -18,6 +18,6 @@ public class LevelTransitionManager : MonoBehaviour
         }
 
         // Load Level 2
-        SceneManager.LoadScene("Level2_Recycle");
+        LevelLoading.Load("Level2_Recycle");
     }
 }

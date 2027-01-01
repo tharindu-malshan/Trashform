@@ -2,7 +2,7 @@
 using UnityEngine;
 using TMPro;
 
-public class WasteScoreManager : MonoBehaviour
+public partial class WasteScoreManager : MonoBehaviour
 {
     [Header("UI References")]
     public TMP_Text wasteScoreText;
@@ -49,7 +49,8 @@ public class WasteScoreManager : MonoBehaviour
 
     public void CollectWaste()
     {
-        collectedWaste++;
+        collectedWaste++;if(collectedWaste==25)Achievements.Award(Badge.CityCleaner);
+        CampaignSave.Changed();
 
         UpdateScoreUI();
 
@@ -71,6 +72,7 @@ public class WasteScoreManager : MonoBehaviour
     void LevelCompleted()
     {
         Debug.Log("Level 1 Completed!");
+        CampaignSave.CityCleaned(collectedWaste,drains.Cleared,rescue.Saved,washing.Washed);
 
         CityAudio.Live?.Finish();
         hud.Complete(totalWaste);

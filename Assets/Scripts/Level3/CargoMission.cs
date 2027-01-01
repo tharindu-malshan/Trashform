@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Linq;
 
 [RequireComponent(typeof(RebuildTruck))]
-public sealed class CargoMission : MonoBehaviour
+public sealed partial class CargoMission : MonoBehaviour
 {
     // Ordered by WasteType. Keep the manifest across the scene load and editor reload-free sessions separate.
     static int[] manifest;
@@ -123,6 +123,8 @@ public sealed class CargoMission : MonoBehaviour
         windows.Setup(truck,station,packs[(int)WasteType.Glass],Quantity(WasteType.Glass));
         garden=gameObject.AddComponent<ParkGarden>();
         garden.Setup(truck,windows);
+        var saved=CampaignSave.Take(3);
+        if(saved!=null)StartCoroutine(ResumeAfterStart(saved));
     }
 
     int Nearest()
@@ -151,7 +153,7 @@ public sealed class CargoMission : MonoBehaviour
             lift.Place(bundle,site,site.InverseTransformPoint(Site(stop)+Vector3.up*.18f),Rear,true,()=>{
                 delivered[stop]=true;
                 received+=amounts[stop];
-                Deliveries++;
+                Deliveries++;if(Deliveries==4)Achievements.Award(Badge.DeliveryHero);CampaignSave.Changed();
                 truck.Sounds.UnloadCargo();
                 if(Delivered)park.Begin(packs[(int)WasteType.Plastic]);
                 zones[stop].SetActive(false);
@@ -162,13 +164,13 @@ public sealed class CargoMission : MonoBehaviour
             carrying=Nearest();
             if(carrying>=0){
                 truck.Sounds.Pickup();
-                lift.Pick(packs[carrying]);
+                lift.Pick(packs[carrying]);CampaignSave.Changed();
             }
         }else if(AtRear){
             int i=carrying;
             var slot=new Vector3(i%2==0?-.53f:.53f,-.385f,-.25f-(i/2)*1.72f);
             lift.Place(packs[i],transform,slot,Rear,false,()=>{
-                units+=amounts[i];onboard[i]=true;Loaded++;carrying=-1;
+                units+=amounts[i];onboard[i]=true;Loaded++;CampaignSave.Changed();carrying=-1;
                 truck.Sounds.LoadCargo();
             });
         }

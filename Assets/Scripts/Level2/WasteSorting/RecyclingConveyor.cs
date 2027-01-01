@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RecyclingConveyor : MonoBehaviour
+public sealed partial class RecyclingConveyor : MonoBehaviour
 {
     private const float Speed = 4.5f;
     private Transform door, front, back;
@@ -145,24 +145,24 @@ public sealed class RecyclingConveyor : MonoBehaviour
             alarm.Stop();
             beacon.enabled = false;
             manager.Sounds.Play("Correct");
-            state = Interlock.NeedsRestart;
+            state = Interlock.NeedsRestart;CampaignSave.Changed();
         }
         else if (state == Interlock.NeedsRestart)
         {
             if (Distance > UseRadius) return;
-            state = Interlock.Clear;
+            state = Interlock.Clear;CampaignSave.Changed();
             manager.Sounds.StartBelt();
         }
         else if (CanStart)
         {
-            running = true;
+            running = true;CampaignSave.Changed();
             StartCoroutine(ProcessBins());
         }
     }
 
     private void Jam(BoxCollider box)
     {
-        jamTriggered = true;
+        jamTriggered = true;CampaignSave.Changed();
         state = Interlock.Jammed;
         stuck = box;
         originalPosition = box.transform.position;
@@ -217,7 +217,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
         Pending++;
     }
 
-    private IEnumerator ProcessBins()
+    private IEnumerator ProcessBins(float[] saved=null, int lockState=0)
     {
         manager.Sounds.StartBelt();
 
@@ -229,6 +229,13 @@ public sealed class RecyclingConveyor : MonoBehaviour
             batchSize = queue.Count;
             batchStart = Delivered;
             Debug.Log($"Conveyor {type} started: {batchSize}, previously delivered {Delivered}");
+            if(saved!=null && saved.Length>0){
+                foreach(float distance in saved)StartCoroutine(Transport(queue.Dequeue(),distance));
+                if(lockState==(int)Interlock.Jammed)Jam(leading);
+                if(lockState==(int)Interlock.NeedsRestart){state=Interlock.NeedsRestart;manager.Sounds.StopBelt();}
+                saved=null;
+                if(queue.Count>0)yield return WaitForLine(.6f);
+            }
             while (queue.Count > 0)
             {
                 StartCoroutine(Transport(queue.Dequeue()));
@@ -244,24 +251,27 @@ public sealed class RecyclingConveyor : MonoBehaviour
         manager.CheckCompletion();
     }
 
-    private IEnumerator Transport(BoxCollider box)
+    private IEnumerator Transport(BoxCollider box,float start=-1)
     {
         var cargo = box.transform;
+        var flight=new Flight();moving.Add(flight);
         Vector3 origin = cargo.TransformPoint(box.center);
         cargo.gameObject.SetActive(true);
         cargo.rotation = transform.rotation;
         Vector3 offset = Vector3.up * (.5f * Mathf.Abs(box.size.y * cargo.lossyScale.y)) - cargo.TransformVector(box.center);
-        for (float t = 0; t < 1; t += LineDelta / .65f)
+        for (float t = start<0 ? 1+start : 1; t < 1; t += LineDelta / .65f)
         {
+            flight.distance=t-1;
             cargo.position = Vector3.Lerp(origin, entry, t) + Vector3.up * (6f * t * (1f-t)) + offset;
             yield return null;
         }
         monitor.enabled = true;
         bool opening = false;
-        for (float travel = 0; travel < length + .5f; travel += Speed * LineDelta)
+        for (float travel = Mathf.Max(0,start); travel < length + .5f; travel += Speed * LineDelta)
         {
             if (state != Interlock.Clear) { yield return null; continue; }
             if (!opening && travel >= length - 4.5f) { atDoor++; opening = true; }
+            flight.distance=travel;
             Vector3 point = entry + direction * travel;
             cargo.position = point + offset;
             // Follow the oldest load until it reaches the factory.
@@ -278,7 +288,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
         if (leading == box) leading = null;
         Destroy(box.gameObject);
         Pending--;
-        Delivered++;
+        moving.Remove(flight);Delivered++;CampaignSave.Changed();
         monitor.enabled = Delivered < batchStart + batchSize;
     }
 

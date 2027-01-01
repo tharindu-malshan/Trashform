@@ -182,10 +182,24 @@ public sealed class CabinetRepair : MonoBehaviour
         else Move(Action,target+Vector3.back*.06f);
         Advance();
     }
+    internal int CompletedSteps=>step;
+    internal void RestoreSteps(int n){
+        while(step<n && step<sequence.Length){
+            switch(Action){
+                case "Fault":Hide("Fault");break;
+                case "Spare":Move("Spare",Center("Holder")+Vector3.back*.06f);break;
+                case "Plug0":Seat(0);break;
+                case "Plug1":Seat(1);break;
+                default:Part(Action).transform.position+=Vector3.up*(step==0?-.06f:.06f);break;
+            }
+            step++;
+        }
+        if(step==sequence.Length)led.color=new Color(.05f,2,.53f);
+    }
     void Advance(){
         if(Action=="Main" || Action=="Breaker"){MissionAudio.Play(MissionAudio.Cue.Switch,.55f);}
         else {MissionAudio.Play(MissionAudio.Cue.Latch,.46f);}
-        if(++step<sequence.Length)return;
+        if(++step<sequence.Length){CampaignSave.Changed();return;}
         MissionAudio.Play(MissionAudio.Cue.Power,.23f);
         led.color=new Color(.05f,2,.53f);
         success=closing=true;clock=0;

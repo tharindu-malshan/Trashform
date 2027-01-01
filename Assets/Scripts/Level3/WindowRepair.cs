@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Linq;
 
-public sealed class WindowRepair : MonoBehaviour
+public sealed partial class WindowRepair : MonoBehaviour
 {
     RebuildTruck truck;
     StationRepair station;
@@ -77,7 +77,7 @@ public sealed class WindowRepair : MonoBehaviour
             if(Remaining<5)return false;
             kit.gameObject.SetActive(false);
             MissionAudio.Play(MissionAudio.Cue.Pickup,.32f);
-            collected=true;
+            collected=true;CampaignSave.Changed();
         }else{
             Open=true;
             cam=truck.follow.GetComponent<Camera>();
@@ -199,6 +199,7 @@ public sealed class WindowRepair : MonoBehaviour
             }
         }
         if(Installed<3){Done();return;}
+        CampaignSave.Changed();
         task=Task.Secure;
         foreach(int side in new[]{-1,1})foreach(int top in new[]{-1,1}){
             var offset=new Vector3(side*.802f,top*.685f,-.11f);
@@ -210,7 +211,7 @@ public sealed class WindowRepair : MonoBehaviour
         }
     }
     void Done(){
-        Installed++;
+        Installed++;CampaignSave.Changed();
         Remaining--;
         prepared=false;
         if(Complete){finished=Time.time;MissionAudio.Play(MissionAudio.Cue.Success,.22f);}
@@ -274,7 +275,7 @@ public sealed class WindowRepair : MonoBehaviour
                 var path=point-lastPoint;
                 float t=Mathf.Clamp01(Vector3.Dot(p-lastPoint,path)/Mathf.Max(.0001f,path.sqrMagnitude));
                 if(Vector3.Distance(p,lastPoint+path*t)>.15f)continue;
-                Destroy(targets[i].gameObject);targets.RemoveAt(i);
+                Destroy(targets[i].gameObject);targets.RemoveAt(i);CampaignSave.Changed();
             }
             lastPoint=point;
             if(targets.Count==0){brush.gameObject.SetActive(false);BeginFit();}
@@ -309,7 +310,7 @@ public sealed class WindowRepair : MonoBehaviour
             driver.gameObject.SetActive(false);
             Paint(obj.GetComponent<Renderer>(),new Color(.06f,.62f,.43f));
         }else Destroy(obj.gameObject);
-        animating=false;
+        animating=false;CampaignSave.Changed();
         if(targets.Count>0)yield break;
         if(screw)Done();else BeginCleaning();
     }

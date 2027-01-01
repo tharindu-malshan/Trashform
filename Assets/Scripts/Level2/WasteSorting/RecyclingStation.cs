@@ -16,6 +16,8 @@ internal sealed class RecyclingStation
 
     public string MaterialName => label;
     public bool Done => elapsed >= Duration;
+    internal float Cycle => started?elapsed:-1;
+    internal void ResumeCycle(float value){if(value>=0){StartCycle(Panel);Tick(value);}}
     public bool Running => started && !Done;
     public Vector3 Panel => panel.position;
     public Transform Output => output;

@@ -24,6 +24,8 @@ public sealed class CityMenu : MonoBehaviour
     public static void Boot(){
         AudioListener.volume=PlayerPrefs.GetFloat("TF.Effects",1);
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="Level1_PollutedCity")return;
+        CampaignSave.EnterMenu();
+        Achievements.ClearNotifications();
         new GameObject("TRASHFORM Main Menu",typeof(RectTransform)).AddComponent<CityMenu>();
     }
 
@@ -43,7 +45,7 @@ public sealed class CityMenu : MonoBehaviour
         return t;
     }
     Button Action(Transform p,string title,float x,float y,float width,UnityEngine.Events.UnityAction action,bool primary=false){
-        var r=Box(p,title,x,y,width,primary?62:51,primary?Mint:new Color(.06f,.18f,.25f,.86f));
+        var r=Box(p,title,x,y,width,primary?62:p==home?43:51,primary?Mint:new Color(.06f,.18f,.25f,.86f));
         var im=r.GetComponent<Image>();im.raycastTarget=true;
         var button=r.gameObject.AddComponent<Button>();button.targetGraphic=im;
         var palette=button.colors;palette.highlightedColor=palette.selectedColor=primary?new Color(1.6f,1,1.2f):new Color(1.4f,2,1.7f);
@@ -89,13 +91,21 @@ public sealed class CityMenu : MonoBehaviour
         var nameplate=Label(logo,"TRASH<color=#50F2B2>FORM</color>",-4,21,585,88,76,Color.white,true);
         nameplate.characterSpacing=-4;nameplate.fontStyle|=FontStyles.Italic;
         Label(logo,"Clean today. Transform tomorrow.",2,110,470,38,23,Pale);
-        selected=Action(home,"Start Game",0,239,316,()=>StartCoroutine(Launch()),true);
-        Action(home,"Settings",0,315,316,Settings);
-        Action(home,"How to Play",0,376,316,Guide);
-        Action(home,"Credits",0,437,316,Credits);
-        Action(home,"Exit Game",0,498,316,Exit);
-        Box(home,"Baseline",0,602,316,2,new Color(.4f,.7f,.75f,.36f));
-        Label(home,"TRASHFORM     /     V "+Application.version,0,618,480,25,14,Pale,true);
+        int level=CampaignSave.SavedLevel;
+        var resume=Action(home,"Continue",0,211,316,()=>StartCoroutine(Launch(true)),level>0);
+        resume.interactable=level>0;
+        var info=level==0?"No saved game":CampaignSave.Completed?"Replay 03":"Level 0"+level;
+        Label(resume.transform,info,142,0,119,level>0?62:43,15,level>0?Navy:Pale,true).alignment=TextAlignmentOptions.Right;
+        var begin=Action(home,"Start Game",0,level>0?280:261,316,StartGame,level==0);
+        selected=level>0?resume:begin;
+        Action(home,"Level Select",0,330,316,Levels);
+        Action(home,"Achievements",0,380,316,OpenAwards);
+        Action(home,"Settings",0,430,316,Settings);
+        Action(home,"How to Play",0,480,316,Guide);
+        Action(home,"Credits",0,530,316,Credits);
+        Action(home,"Exit Game",0,580,316,Exit);
+        Box(home,"Baseline",0,640,316,2,new Color(.4f,.7f,.75f,.36f));
+        Label(home,"TRASHFORM     /     V "+Application.version,0,648,480,25,14,Pale,true);
         black=Box(canvas,"Fade",0,0,0,0,Color.black).GetComponent<Image>();Fill(black.rectTransform);
         black.raycastTarget=false;
     }
@@ -113,6 +123,8 @@ public sealed class CityMenu : MonoBehaviour
         float t=Mathf.SmoothStep(0,1,(Time.unscaledTime-start)/.9f);
         logo.anchoredPosition=new Vector2(-65*(1-t),-46);
         black.color=new Color(0,0,0,1-t);
+        if(awards){if(Input.GetKeyDown(KeyCode.Escape))Close();return;}
+        if(guide!=null){if(guide.HandleInput())Close();return;}
         if(Input.GetKeyDown(KeyCode.Escape)){if(popup)Close();else Exit();}
     }
 
@@ -124,7 +136,35 @@ public sealed class CityMenu : MonoBehaviour
         Label(p,title,40,28,560,58,36,Color.white,true);
         Action(p,"Back",40,392,200,Close).Select();return p;
     }
+    void Levels(){
+        var p=Dialog("Level Select");
+        string[] names={"Polluted City","Recycling Centre","City Rebuild"};
+        string[] goals={"Clean the streets and rescue dogs","Sort waste and operate the factory","Deliver materials and restore the city"};
+        int current=CampaignSave.SavedLevel;
+        bool finished=CampaignSave.Completed;
+        for(int i=0;i<names.Length;i++){
+            int level=i+1;
+            bool locked=level>Mathf.Max(1,current);
+            bool replay=finished || level<current;
+            var row=Box(p,"Level "+level,40,98+i*92,560,80,new Color(.06f,.18f,.25f));
+            Label(row,"0"+level,16,0,48,80,26,locked?Pale:Mint,true);
+            Label(row,names[i],70,8,310,36,22,locked?Pale:Color.white,true);
+            Label(row,locked?"Finish Level 0"+i+" to unlock":goals[i],70,42,310,26,15,Pale);
+            if(locked){
+                Label(row,"Locked",384,0,160,80,18,Pale,true).alignment=TextAlignmentOptions.Center;
+                continue;
+            }
+            string title=replay?"Replay":current==0?"Start":"Continue";
+            var button=Action(row,title,384,replay?14:9,164,
+                ()=>StartCoroutine(Launch(current>0,replay?level:0)),!replay);
+            if(!replay || (finished && level==1))button.Select();
+        }
+        Label(p,"Replays keep your saved progress.",252,392,348,51,16,Pale).alignment=TextAlignmentOptions.Right;
+    }
+
     void Close(){
+        awards=false;
+        guide=null;
         if(popup)Destroy(popup.gameObject);
         popup=null;home.gameObject.SetActive(true);selected.Select();PlayerPrefs.Save();
     }
@@ -146,12 +186,19 @@ public sealed class CityMenu : MonoBehaviour
         Row("Graphics",301,()=>QualitySettings.names[QualitySettings.GetQualityLevel()],d=>
             QualitySettings.SetQualityLevel(Mathf.Clamp(QualitySettings.GetQualityLevel()+d,0,QualitySettings.names.Length-1)));
     }
+    bool awards;
+    void OpenAwards(){
+        home.gameObject.SetActive(false);
+        awards=true;
+    }
+    PlayGuide guide;
     void Guide(){
-        var p=Dialog("How to Play");
-        Label(p,"01    CLEAN THE CITY",40,101,560,34,18,Mint,true);
-        Label(p,"WASD to move, Space to jump. Collect 25 items.\nE to clear 3 drains, rescue 2 dogs and take the washer.\nPress E at 3 dirty streets and hold left click to spray.",40,132,560,84,19,Color.white);
-        Label(p,"02    RECYCLE",40,221,560,34,18,Mint,true);
-        Label(p,"Press E to pick up. Aim and left-click to throw.\nQ drops an item. Sort everything in two minutes.\nPress E at the belt, then at all four machines.",40,260,560,100,21,Color.white);
+        home.gameObject.SetActive(false);
+        guide=new PlayGuide(0);
+    }
+    void OnGUI(){
+        if(awards && Achievements.DrawGallery())Close();
+        if(guide!=null && guide.Draw())Close();
     }
     void Credits(){
         var p=Dialog("Credits");
@@ -169,7 +216,14 @@ public sealed class CityMenu : MonoBehaviour
 #endif
         },true);
     }
-    IEnumerator Launch(){
+    void StartGame(){
+        if(CampaignSave.SavedLevel==0){StartCoroutine(Launch(false));return;}
+        var panel=Dialog("Start a new game?");
+        Label(panel,"This replaces your saved progress.\nChoose Back to keep your current game.",40,122,560,112,22,Pale);
+        Action(panel,"New Game",350,392,250,()=>StartCoroutine(Launch(false)),true);
+    }
+
+    IEnumerator Launch(bool resume,int replayLevel=0){
         leaving=true;group.interactable=false;black.transform.SetAsLastSibling();
         float initial=music.volume;
         for(float t=0;t<1;t+=Time.unscaledDeltaTime*1.5f){
@@ -178,7 +232,15 @@ public sealed class CityMenu : MonoBehaviour
         }
         city.Restore();
         var hud=GameObject.Find("TRASHFORM HUD");if(hud)hud.GetComponent<Canvas>().enabled=true;
-        Time.timeScale=1;OpeningCinematic.StartOpening();Destroy(gameObject);
+        Time.timeScale=1;
+        if(resume && !CampaignSave.Resume(replayLevel)){
+            PauseMenu.ReturnToStart(true);
+        }
+        else if(!resume){
+            CampaignSave.NewGame();
+            OpeningCinematic.StartOpening();
+        }
+        Destroy(gameObject);
     }
     void OnDestroy(){if(fade)Destroy(fade);}
 }

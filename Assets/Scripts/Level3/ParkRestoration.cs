@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine.Rendering;
 
 [DefaultExecutionOrder(180)]
-public sealed class ParkRestoration : MonoBehaviour
+public sealed partial class ParkRestoration : MonoBehaviour
 {
     sealed class Site
     {
@@ -105,7 +105,7 @@ public sealed class ParkRestoration : MonoBehaviour
             return true;
         }
         if(Range(Player,stock.position)>2.1f)return false;
-        carrying=true;
+        carrying=true;CampaignSave.Changed();
         liftTime=0;
         pickupPoint=stock.position+Vector3.up*.35f;
         MissionAudio.Play(MissionAudio.Cue.Pickup,.32f);
@@ -134,7 +134,7 @@ public sealed class ParkRestoration : MonoBehaviour
         if(pt.z<=0||Vector2.Distance(pointer,pt)>45)return;
         active=site;
         MissionAudio.Play(MissionAudio.Cue.Knock,.44f);
-        StartCoroutine(Assemble(site.groups[site.phase++]));
+        StartCoroutine(Assemble(site.groups[site.phase++]));CampaignSave.Changed();
     }
     System.Collections.IEnumerator Assemble(Renderer[] parts){
         animating=true;
@@ -160,7 +160,7 @@ public sealed class ParkRestoration : MonoBehaviour
         CompleteSite();
     }
     void CompleteSite(){
-        active.done=true;
+        active.done=true;CampaignSave.Changed();
         if(active.bench)benches++;else bins++;
         active=null;hold=0;carrying=false;
         block.gameObject.SetActive(false);

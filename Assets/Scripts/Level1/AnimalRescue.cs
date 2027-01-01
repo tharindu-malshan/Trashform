@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public sealed class AnimalRescue : MonoBehaviour
+public sealed partial class AnimalRescue : MonoBehaviour
 {
     [System.Serializable]
     public class Pet {
@@ -114,7 +114,7 @@ public sealed class AnimalRescue : MonoBehaviour
             cam.transform.LookAt(Vector3.Lerp(active.dog.position+Vector3.up*.55f,player.transform.position+Vector3.up*1.5f,Mathf.SmoothStep(0,1,t/1.65f)));
             if(t>=1.85f){
                 active.dog.gameObject.SetActive(false);
-                Saved++;CityAudio.Live?.Success();Leave();score.CheckCompletion();
+                Saved++;if(Saved==2)Achievements.Award(Badge.AnimalHero);CampaignSave.Changed();CityAudio.Live?.Success();Leave();score.CheckCompletion();
             }
             return;
         }
@@ -134,7 +134,7 @@ public sealed class AnimalRescue : MonoBehaviour
         if(phase!=Phase.Cutting)return;
         if(clock>.18f)target.position+=Vector3.down*Time.unscaledDeltaTime*2.1f;
         if(clock<.4f)return;
-        target.gameObject.SetActive(false);active.cut++;CityAudio.Live?.Play("Level3/Latch",.17f);
+        target.gameObject.SetActive(false);active.cut++;CampaignSave.Changed();CityAudio.Live?.Play("Level3/Latch",.17f);
         phase=Phase.Waiting;clock=0;
         if(active.cut==active.loops.Length){
             CityAudio.Live?.FreeDog();

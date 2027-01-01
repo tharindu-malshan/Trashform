@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public sealed class DrainCleaning : MonoBehaviour
+public sealed partial class DrainCleaning : MonoBehaviour
 {
     public const int Count=3;
     [System.Serializable]
@@ -35,6 +35,7 @@ public sealed class DrainCleaning : MonoBehaviour
         cam=Camera.main;
         follow=cam.GetComponent<CameraFollow>();
         foreach(var site in sites){
+            original.Add(site.litter.ToArray());
             site.bin.gameObject.SetActive(false);
             foreach(var bead in site.foam)bead.gameObject.SetActive(false);
         }
@@ -60,7 +61,7 @@ public sealed class DrainCleaning : MonoBehaviour
                 }
                 if(t>=1){
                     current.water.gameObject.SetActive(false);
-                    current.cleared=true;Cleared++;CityAudio.Live?.Success();
+                    current.cleared=true;Cleared++;if(Cleared==3)Achievements.Award(Badge.DrainMaster);CampaignSave.Changed();CityAudio.Live?.Success();
                     Leave();
                     score.CheckCompletion();
                 }
@@ -132,7 +133,7 @@ public sealed class DrainCleaning : MonoBehaviour
         if(drop.Raycast(ray,out distance)){
             var delta=ray.GetPoint(distance)-bin.position;
             if(Mathf.Abs(delta.x)<.4f && Mathf.Abs(delta.z)<.5f){
-                current.litter.Remove(held);
+                current.litter.Remove(held);CampaignSave.Changed();
                 CityAudio.Live?.Play("Level3/Knock",.3f);
                 if(current.litter.Count==0)CityAudio.Live?.Play("Level1/Drain",.4f);
                 held.SetParent(bin,false);

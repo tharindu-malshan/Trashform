@@ -131,6 +131,10 @@ public sealed partial class BoxDelivery
         if(Vector2.Distance(mouse,b)>35 || t<.6f){Apply(0);return;}
         Apply(1);
         MissionAudio.Play(TapeStep?MissionAudio.Cue.Fasten:Packing?MissionAudio.Cue.Swap:MissionAudio.Cue.Paper,.29f);
+        AdvanceFold();
+        CampaignSave.Changed();
+    }
+    void AdvanceFold(){
         step++;
         if(step==4)foreach(var f in bottom)f.gameObject.SetActive(true);
         if(step==9){

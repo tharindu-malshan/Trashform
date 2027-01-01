@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 // The final shift uses the four actual output meshes produced by RecyclingStation.
-public sealed class ForkliftDelivery : MonoBehaviour
+public sealed partial class ForkliftDelivery : MonoBehaviour
 {
     const float Reach = 1.64f;
     const float TravelHeight = .43f;
@@ -302,7 +302,7 @@ public sealed class ForkliftDelivery : MonoBehaviour
                 Say("Lower forks and line up with a pallet");return;
             }
             if(Mathf.Abs(speed)>.35f){Say("Brake before lifting");return;}
-            cargo=i;
+            cargo=i;CampaignSave.Changed();
             loads[i].GetComponent<BoxCollider>().enabled=false;
             loads[i].SetParent(lift,true);
             loads[i].localRotation=Quaternion.identity;
@@ -324,7 +324,7 @@ public sealed class ForkliftDelivery : MonoBehaviour
         foreach(var mark in marks[cargo])mark.sharedMaterial=Paint("Delivered");
         done[cargo]=true;
         cargo=-1;
-        Delivered++;
+        Delivered++;if(Delivered==4)Achievements.Award(Badge.ForkliftExpert);CampaignSave.Changed();
         noticeUntil=0;
         Play("Unload");
         if(Delivered==4){

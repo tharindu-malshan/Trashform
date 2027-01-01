@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Linq;
 
-public sealed class StationRepair : MonoBehaviour
+public sealed partial class StationRepair : MonoBehaviour
 {
     RebuildTruck truck;
     BoxDelivery previous;
@@ -60,14 +60,14 @@ public sealed class StationRepair : MonoBehaviour
         if(Open)return true;
         if(!collected){
             if(Metal<5)return false;
-            collected=true;
+            collected=true;CampaignSave.Changed();
             stock.gameObject.SetActive(false);
             MissionAudio.Play(MissionAudio.Cue.Pickup,.32f);
         }else if(phase<2){
             foreach(var r in Target.GetComponentsInChildren<Renderer>())
                 if(phase==1 || r.name.Contains("_Post") || r.name.Contains("_Back") || r.name.Contains("_Leg"))
                     r.enabled=true;
-            phase++;
+            phase++;CampaignSave.Changed();
             MissionAudio.Play(MissionAudio.Cue.Knock,.38f);
             Metal--;
         }else{
@@ -95,7 +95,7 @@ public sealed class StationRepair : MonoBehaviour
         lamp.range=8;
         lamp.intensity=12;
         Metal--;
-        Lights++;
+        Lights++;CampaignSave.Changed();
         if(Complete){finishedAt=Time.time;MissionAudio.Play(MissionAudio.Cue.Success,.26f);}
     }
     void OnDestroy(){if(glow)Destroy(glow);}
