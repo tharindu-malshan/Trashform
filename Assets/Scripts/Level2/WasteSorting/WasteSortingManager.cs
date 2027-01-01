@@ -133,11 +133,19 @@ public class WasteSortingManager : MonoBehaviour
     {
         if (!gameEnded && sortedWasteItems >= totalWasteItems && (!conveyor || conveyor.Delivered == totalWasteItems))
         {
-            if (entrance && conveyor && !entrance.AllDone)
+            if (entrance && conveyor)
+            {
                 entrance.Unlock(this);
-            else
-                LevelComplete();
+                if (!entrance.AllDone || !entrance.Delivery || entrance.Delivery.Delivered != 4) return;
+            }
+            LevelComplete();
         }
+    }
+
+    public void ClearLoadingLane()
+    {
+        if (conveyor && entrance && entrance.AllDone)
+            StartCoroutine(conveyor.Retract());
     }
 
     public void WrongSort()

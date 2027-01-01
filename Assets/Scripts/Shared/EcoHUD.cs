@@ -176,10 +176,18 @@ public sealed class EcoHUD : MonoBehaviour
                     objective.text="Machines";
                     shown=0;clock.transform.parent.gameObject.SetActive(false);
                 }
-                if(lastFinished!=gate.Finished){lastFinished=gate.Finished;SetCount(lastFinished,4);}
+                var delivery=gate.Delivery;
+                if(delivery){
+                    title.text="02   /   LOADING ZONE";
+                    objective.text="Pallets";
+                    SetCount(delivery.Delivered,4);
+                }else if(lastFinished!=gate.Finished){
+                    lastFinished=gate.Finished;
+                    SetCount(lastFinished,4);
+                }
                 for(int i=0;i<4;i++){
-                    rows[i].text=gate.Stage(i);
-                    rows[i].color=rows[i].text=="Done"?Mint:Dim;
+                    rows[i].text=delivery?delivery.Status(i):gate.Stage(i);
+                    rows[i].color=rows[i].text=="Fault"?Coral:rows[i].text=="Done"?Mint:Dim;
                 }
             }
         }
@@ -224,7 +232,8 @@ public sealed class EcoHUD : MonoBehaviour
             Row(0,"Waste sorted",manager.sortedWasteItems+" / "+total);
             Row(1,"Final score",manager.score.ToString());
             Row(2,"Lives left",manager.currentLives+" / "+manager.maxLives);
-            Row(3,"Machines",(gate?gate.Finished:0)+" / 4");
+            if(gate && gate.Delivery) Row(3,"Pallets delivered",gate.Delivery.Delivered+" / 4");
+            else Row(3,"Machines",(gate?gate.Finished:0)+" / 4");
         }else{
             Row(0,"Waste collected",total+" / "+total);
             Row(1,"Drains cleared","3 / 3");
