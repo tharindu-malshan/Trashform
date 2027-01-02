@@ -30,6 +30,13 @@ public sealed partial class ParkRestoration : MonoBehaviour
     bool carrying,animating;
     public int Completed => benches+bins;
     public bool Carrying => carrying;
+    public bool NeedsPointer {
+        get {
+            if (!Enabled || !carrying || animating) return false;
+            var site = active ?? Nearest();
+            return site != null && !site.bench && site.phase < 3 && InReach(site);
+        }
+    }
     public bool Enabled { get; private set; }
     Vector3 Player => truck.driver.transform.position;
     Camera View => truck.follow.GetComponent<Camera>();

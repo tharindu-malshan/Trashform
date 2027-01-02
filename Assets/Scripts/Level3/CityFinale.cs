@@ -137,7 +137,7 @@ public sealed class CityFinale : MonoBehaviour
         GUI.DrawTexture(new Rect(0,0,1090,660),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,Ink,0,24);
         if(credits){
             Text(new Rect(48,36,880,70),"The team",42,Color.white);
-            Text(new Rect(48,122,950,330),"Design, art and development\nTRASHFORM team\n\nBuilt with Unity and Blender\n\nRestoration sound effects\nBigSoundBank  /  Joseph Sardin  /  CC0",22,Pale);
+            Text(new Rect(48,122,950,390),"Design, art and development\n" + CityMenu.TeamNames + "\n\nBuilt with Unity and Blender\n\nRestoration sound effects\nBigSoundBank  /  Joseph Sardin  /  CC0",22,Pale);
             if(Button(new Rect(48,558,220,56),"Back",true))credits=false;
         }else DrawSummary();
         GUI.matrix=old;

@@ -28,6 +28,7 @@ public sealed class WastePickup : MonoBehaviour
     private bool winding;
     private PlayerFoley foley;
     public bool PickingUp => pickupTime > 0f;
+    public bool Aiming => held && !throwing && !winding && !PickingUp;
 
     private void Face(Vector3 point, float dt)
     {
@@ -291,7 +292,7 @@ public sealed class WastePickup : MonoBehaviour
         string action = "[E] Pick up";
         if (held)
         {
-            action = target ? "[Left click] Throw to " + target.acceptedWasteType : "Aim at a bin";
+            action = target ? "[Left click] Throw to " + target.acceptedWasteType : "Aim at a bin   •   Hold RMB to look";
             if (!blocked) action += "    [Q] Drop";
             if (target && Event.current.type == EventType.Repaint)
             {

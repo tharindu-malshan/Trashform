@@ -76,6 +76,8 @@ public sealed partial class CargoMission : MonoBehaviour
     }
     public bool Unloading => CanDrive && !Delivered && Parked && AtRear;
     bool AtRear => Distance(Player,Rear)<2.6f;
+    public bool NearTailgate => truck && !truck.Driving && Distance(Player,Rear)<4.2f;
+    public bool Transferring => lift && lift.Transferring;
     Vector3 Origin(int i) => depot.position + Vector3.back * (2*i);
     Vector3 Site(int i) => (i==2?Vector3.left*5:Vector3.zero)+bays[i]+(i==0?Vector3.right:Vector3.back)*5.3f+Vector3.up*.06f;
 
