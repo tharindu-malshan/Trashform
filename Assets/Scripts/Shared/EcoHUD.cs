@@ -16,7 +16,7 @@ public sealed class EcoHUD : MonoBehaviour
     Sprite pill,star,heart;
     RectTransform canvas,card,bar,modal;
     TMP_Text title,objective,count,clock,points;
-    readonly TMP_Text[] rows=new TMP_Text[4];
+    readonly TMP_Text[] rows=new TMP_Text[6];
     readonly int[] sorted=new int[4], totals=new int[4];
     Image[] hearts;
     WasteSortingManager manager;
@@ -27,7 +27,7 @@ public sealed class EcoHUD : MonoBehaviour
     bool factory;
     TMP_FontAsset font;
 
-    Sprite Shape(int kind)
+    public static Texture2D ShapeTexture(int kind)
     {
         const int n=96;
         var tex=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
@@ -47,6 +47,11 @@ public sealed class EcoHUD : MonoBehaviour
             colors[y*n+x]=new Color(1,1,1,Mathf.Clamp01(d*48));
         }
         tex.SetPixels32(colors);tex.Apply(false,true);
+        return tex;
+    }
+    Sprite Shape(int kind){
+        var tex=ShapeTexture(kind);
+        int n=tex.width;
         var sprite=Sprite.Create(tex,new Rect(0,0,n,n),Vector2.one*.5f,100,0,SpriteMeshType.FullRect,
             kind==0?Vector4.one*47:Vector4.zero);
         assets.Add(sprite);assets.Add(tex);return sprite;
@@ -83,13 +88,26 @@ public sealed class EcoHUD : MonoBehaviour
         scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         canvas.gameObject.AddComponent<GraphicRaycaster>();
-        card=Box(canvas,"Mission",24,24,272,manager?218:104,Ink,18);
+        card=Box(canvas,"Mission",24,24,272,manager?218:286,Ink,18);
         title=Text(card,manager?"02   /   SORT WASTE":"01   /   CLEAN CITY",20,12,234,22,15,Mint);
         objective=Text(card,manager?"Sorted":"Collected",20,35,130,34,24,Color.white);
         count=Text(card,"",144,35,108,34,24,Color.white,TextAlignmentOptions.Right);
         Box(card,"Track",20,79,232,8,Track,4);
         bar=Box(card,"Progress",20,79,0,8,Mint,4);
-        if(!manager)return;
+        if(!manager){
+            Text(card,"Drains cleared",20,98,174,26,19,Color.white);
+            rows[0]=Text(card,"0 / 3",186,98,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[1]=Text(card,"",20,126,234,26,16,Dim);
+            Box(card,"Divider",20,155,232,1,Track);
+            Text(card,"Dogs rescued",20,161,174,26,19,Color.white);
+            rows[2]=Text(card,"0 / 2",186,161,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[3]=Text(card,"",20,188,234,26,16,Dim);
+            Box(card,"Divider",20,217,232,1,Track);
+            Text(card,"Streets washed",20,223,174,26,19,Color.white);
+            rows[4]=Text(card,"0 / 3",186,223,66,26,19,Mint,TextAlignmentOptions.Right);
+            rows[5]=Text(card,"",20,249,234,26,16,Dim);
+            return;
+        }
         gate=FindFirstObjectByType<FactoryEntrance>();
 
         for(int i=0;i<4;i++){
@@ -118,6 +136,21 @@ public sealed class EcoHUD : MonoBehaviour
         Refresh();
     }
     public void Record(WasteType type){sorted[(int)type]++;}
+    public void WashStatus(int done,string hint,bool washing){
+        if(card.gameObject.activeSelf==washing)card.gameObject.SetActive(!washing);
+        rows[4].text=done+" / 3";
+        rows[5].text=hint;
+    }
+    public void PetStatus(int saved,string hint,bool rescuing){
+        if(card.gameObject.activeSelf==rescuing)card.gameObject.SetActive(!rescuing);
+        rows[2].text=saved+" / 2";
+        rows[3].text=hint;
+    }
+    public void DrainStatus(int cleared,string hint,bool cleaning){
+        if(card.gameObject.activeSelf==cleaning)card.gameObject.SetActive(!cleaning);
+        rows[0].text=cleared+" / "+DrainCleaning.Count;
+        rows[1].text=hint;
+    }
     public void SetCount(int done,int total){
         count.text=done+" / "+total;
         target=total>0?Mathf.Clamp01((float)done/total):0;
@@ -148,10 +181,18 @@ public sealed class EcoHUD : MonoBehaviour
                     objective.text="Machines";
                     shown=0;clock.transform.parent.gameObject.SetActive(false);
                 }
-                if(lastFinished!=gate.Finished){lastFinished=gate.Finished;SetCount(lastFinished,4);}
+                var delivery=gate.Delivery;
+                if(delivery){
+                    title.text="02   /   LOADING ZONE";
+                    objective.text="Pallets";
+                    SetCount(delivery.Delivered,4);
+                }else if(lastFinished!=gate.Finished){
+                    lastFinished=gate.Finished;
+                    SetCount(lastFinished,4);
+                }
                 for(int i=0;i<4;i++){
-                    rows[i].text=gate.Stage(i);
-                    rows[i].color=rows[i].text=="Done"?Mint:Dim;
+                    rows[i].text=delivery?delivery.Status(i):gate.Stage(i);
+                    rows[i].color=rows[i].text=="Fault"?Coral:rows[i].text=="Done"?Mint:Dim;
                 }
             }
         }
@@ -168,17 +209,19 @@ public sealed class EcoHUD : MonoBehaviour
     void Load(string scene,bool clear){
         if(clear && WasteInventoryManager.Instance)WasteInventoryManager.Instance.ClearInventory();
         Time.timeScale=1;
-        SceneManager.LoadScene(scene);
+        LevelLoading.Load(scene);
     }
     public void Complete(int total,bool failed=false){
         if(modal)return;
+        int mistakes=manager ? Mathf.Max(0,manager.maxLives-manager.currentLives) : 0;
+        if(manager && !failed)CampaignSave.Recycled(sorted,mistakes,gate && gate.AllDone?4:0,gate && gate.Delivery?gate.Delivery.Delivered:0);
         foreach(Transform child in canvas)child.gameObject.SetActive(false);
         modal=Box(canvas,"Results",0,0,0,0,Hex("031626C9"),0);
         modal.anchorMin=Vector2.zero;modal.anchorMax=Vector2.one;modal.offsetMin=modal.offsetMax=Vector2.zero;
         modal.GetComponent<Image>().raycastTarget=true;
         var p=Box(modal,"Summary",0,0,474,450,Hex("0B253C"),26);
         p.anchorMin=p.anchorMax=p.pivot=Vector2.one*.5f;p.anchoredPosition=Vector2.zero;
-        int stars=failed?0:!manager||manager.currentLives==manager.maxLives?3:manager.currentLives>=3?2:1;
+        int stars=failed?0:CampaignSave.SortingStars(mistakes);
         Text(p,manager?"LEVEL 02    /    RECYCLING":"LEVEL 01    /    CITY CLEANUP",0,22,474,26,16,Mint,TextAlignmentOptions.Center);
         Text(p,failed?"Try again":manager?"Recycling hero!":"City cleaned!",0,48,474,54,38,Color.white,TextAlignmentOptions.Center);
         var icons=new RectTransform[3];
@@ -196,17 +239,21 @@ public sealed class EcoHUD : MonoBehaviour
             Row(0,"Waste sorted",manager.sortedWasteItems+" / "+total);
             Row(1,"Final score",manager.score.ToString());
             Row(2,"Lives left",manager.currentLives+" / "+manager.maxLives);
-            Row(3,"Machines",(gate?gate.Finished:0)+" / 4");
+            if(gate && gate.Delivery) Row(3,"Pallets delivered",gate.Delivery.Delivered+" / 4");
+            else Row(3,"Machines",(gate?gate.Finished:0)+" / 4");
         }else{
             Row(0,"Waste collected",total+" / "+total);
-            Row(1,"City cleanup","100%");
-            Row(2,"Next mission","Recycling");
-            Row(3,"Items to sort",total.ToString());
+            Row(1,"Drains cleared","3 / 3");
+            Row(2,"Dogs rescued","2 / 2");
+            Row(3,"Streets washed","3 / 3");
         }
         ButtonAt(p,"Replay",32,false,()=>Load(SceneManager.GetActiveScene().name,!manager));
-        if(!failed) ButtonAt(p,manager?"New Game":"Next Level",245,true,()=>
-            Load(manager?"Level1_PollutedCity":"Level2_Recycle",manager!=null));
-        else ButtonAt(p,"New Game",245,true,()=>Load("Level1_PollutedCity",true));
+        if(!failed && !CampaignSave.IsReplay) ButtonAt(p,"Next Level",245,true,()=>
+        {
+            if(manager) CargoMission.Dispatch(sorted);
+            Load(manager?"Level3_Rebuild":"Level2_Recycle",false);
+        });
+        else ButtonAt(p,"Main Menu",245,true,()=>PauseMenu.ReturnToStart(true));
         Time.timeScale=0;
         StartCoroutine(Celebrate(p,icons,stars));
     }
@@ -234,7 +281,7 @@ public sealed class EcoHUD : MonoBehaviour
     }
 
     void OnDestroy(){
-        if(modal)Time.timeScale=1;
+        if(modal && !LevelLoading.Busy)Time.timeScale=1;
         if(canvas)Destroy(canvas.gameObject);
         foreach(var asset in assets)Destroy(asset);
     }

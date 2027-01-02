@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RecyclingConveyor : MonoBehaviour
+public sealed partial class RecyclingConveyor : MonoBehaviour
 {
     private const float Speed = 4.5f;
     private Transform door, front, back;
@@ -10,7 +10,19 @@ public sealed class RecyclingConveyor : MonoBehaviour
     private float length, phase;
     private Transform player, controls;
     private const float UseRadius = 2f;
-    private bool running;
+    // Running covers the whole delivery session, including the interlock.
+    private bool running, jamTriggered;
+    private enum Interlock { Clear, Jammed, NeedsRestart }
+    private Interlock state;
+    private BoxCollider stuck;
+    private Vector3 originalPosition;
+    private Quaternion originalRotation;
+    private Light beacon;
+    private AudioSource alarm;
+    private float nextAlarm;
+    private float LineDelta => state == Interlock.Clear ? Time.deltaTime : 0f;
+    private float JamDistance => Vector3.ProjectOnPlane(stuck.transform.TransformPoint(stuck.center) - player.position, Vector3.up).magnitude;
+    private const float ClearRadius = 2.6f;
     public bool Running => running;
     private WasteType currentBatch;
     private int batchStart, batchSize;
@@ -33,6 +45,7 @@ public sealed class RecyclingConveyor : MonoBehaviour
     private bool CanStart => Ready && manager.SecondsLeft > 0f && Distance <= UseRadius && Time.timeScale > 0f;
     private readonly Transform[] ribs = new Transform[22];
     private int atDoor;
+    private bool freightOpen;
     private Camera monitor;
     private RenderTexture feed;
     private WasteSortingManager manager;
@@ -103,13 +116,81 @@ public sealed class RecyclingConveyor : MonoBehaviour
 
     private void Update()
     {
-        if (CanStart && Input.GetKeyDown(KeyCode.E))
+        if (Time.timeScale <= 0 || manager.GameEnded) return;
+        if (Input.GetKeyDown(KeyCode.E)) Interact();
+        if (state == Interlock.Jammed)
         {
-            running = true;
+            bool flash = Mathf.Repeat(Time.time, .8f) < .4f;
+            beacon.intensity = flash ? 7f : .4f;
+            if (Time.time >= nextAlarm)
+            {
+                alarm.Play();
+                nextAlarm = Time.time + 1.6f;
+            }
+        }
+        if (running && state == Interlock.Clear) MoveBelt(Speed * Time.deltaTime);
+        float clearance = freightOpen ? 4.8f : atDoor > 0 ? 3.4f : 0f;
+        door.position = Vector3.MoveTowards(door.position, closed + Vector3.up * clearance, 6f * LineDelta);
+    }
+
+    private void Interact()
+    {
+        if (Time.timeScale <= 0 || manager.GameEnded) return;
+        if (state == Interlock.Jammed)
+        {
+            if (JamDistance > ClearRadius) return;
+            // Lift the wedged load off the rail and return it to its original slot.
+            stuck.transform.SetPositionAndRotation(originalPosition, originalRotation);
+            stuck = null;
+            alarm.Stop();
+            beacon.enabled = false;
+            manager.Sounds.Play("Correct");
+            state = Interlock.NeedsRestart;CampaignSave.Changed();
+        }
+        else if (state == Interlock.NeedsRestart)
+        {
+            if (Distance > UseRadius) return;
+            state = Interlock.Clear;CampaignSave.Changed();
+            manager.Sounds.StartBelt();
+        }
+        else if (CanStart)
+        {
+            running = true;CampaignSave.Changed();
             StartCoroutine(ProcessBins());
         }
-        if (running) MoveBelt(Speed * Time.deltaTime);
-        door.position = Vector3.MoveTowards(door.position, closed + Vector3.up * (atDoor > 0 ? 3.4f : 0f), 6f * Time.deltaTime);
+    }
+
+    private void Jam(BoxCollider box)
+    {
+        jamTriggered = true;CampaignSave.Changed();
+        state = Interlock.Jammed;
+        stuck = box;
+        originalPosition = box.transform.position;
+        originalRotation = box.transform.rotation;
+        var side = Vector3.Dot(controls.position - entry, transform.right) > 0 ? transform.right : -transform.right;
+        box.transform.position += side * 1.18f + Vector3.up * .16f;
+        box.transform.RotateAround(box.transform.TransformPoint(box.center), direction, 38f);
+        manager.Sounds.StopBelt();
+        var warning = new GameObject("Conveyor jam warning");
+        warning.transform.SetParent(transform, false);
+        warning.transform.position = box.transform.TransformPoint(box.center) + Vector3.up * .65f;
+        beacon = warning.AddComponent<Light>();
+        beacon.color = Color.red;
+        beacon.range = 4f;
+        alarm = warning.AddComponent<AudioSource>();
+        alarm.playOnAwake = false;
+        alarm.clip = Resources.Load<AudioClip>("Recycling/JamAlarm");
+        alarm.volume = .18f;
+        nextAlarm = Time.time;
+    }
+
+    private IEnumerator WaitForLine(float seconds)
+    {
+        while (seconds > 0f || state != Interlock.Clear)
+        {
+            yield return null;
+            seconds -= LineDelta;
+        }
     }
 
     private void MoveBelt(float step)
@@ -136,10 +217,10 @@ public sealed class RecyclingConveyor : MonoBehaviour
         Pending++;
     }
 
-    private IEnumerator ProcessBins()
+    private IEnumerator ProcessBins(float[] saved=null, int lockState=0)
     {
         manager.Sounds.StartBelt();
-        var spacing = new WaitForSeconds(.6f);
+
         foreach (var type in Order)
         {
             var queue = batches[type];
@@ -148,46 +229,58 @@ public sealed class RecyclingConveyor : MonoBehaviour
             batchSize = queue.Count;
             batchStart = Delivered;
             Debug.Log($"Conveyor {type} started: {batchSize}, previously delivered {Delivered}");
+            if(saved!=null && saved.Length>0){
+                foreach(float distance in saved)StartCoroutine(Transport(queue.Dequeue(),distance));
+                if(lockState==(int)Interlock.Jammed)Jam(leading);
+                if(lockState==(int)Interlock.NeedsRestart){state=Interlock.NeedsRestart;manager.Sounds.StopBelt();}
+                saved=null;
+                if(queue.Count>0)yield return WaitForLine(.6f);
+            }
             while (queue.Count > 0)
             {
                 StartCoroutine(Transport(queue.Dequeue()));
-                if (queue.Count > 0) yield return spacing;
+                if (queue.Count > 0) yield return WaitForLine(.6f);
             }
             // Clear the entire line, including the last item in flight.
             while (Delivered < batchStart + batchSize) yield return null;
             Debug.Log($"Conveyor {type} finished: {Delivered} delivered");
-            if (Pending > 0) yield return new WaitForSeconds(.8f);
+            if (Pending > 0) yield return WaitForLine(.8f);
         }
         manager.Sounds.StopBelt();
         running = false;
         manager.CheckCompletion();
     }
 
-    private IEnumerator Transport(BoxCollider box)
+    private IEnumerator Transport(BoxCollider box,float start=-1)
     {
         var cargo = box.transform;
+        var flight=new Flight();moving.Add(flight);
         Vector3 origin = cargo.TransformPoint(box.center);
         cargo.gameObject.SetActive(true);
         cargo.rotation = transform.rotation;
         Vector3 offset = Vector3.up * (.5f * Mathf.Abs(box.size.y * cargo.lossyScale.y)) - cargo.TransformVector(box.center);
-        for (float t = 0; t < 1; t += Time.deltaTime / .65f)
+        for (float t = start<0 ? 1+start : 1; t < 1; t += LineDelta / .65f)
         {
+            flight.distance=t-1;
             cargo.position = Vector3.Lerp(origin, entry, t) + Vector3.up * (6f * t * (1f-t)) + offset;
             yield return null;
         }
         monitor.enabled = true;
         bool opening = false;
-        for (float travel = 0; travel < length + .5f; travel += Speed * Time.deltaTime)
+        for (float travel = Mathf.Max(0,start); travel < length + .5f; travel += Speed * LineDelta)
         {
+            if (state != Interlock.Clear) { yield return null; continue; }
             if (!opening && travel >= length - 4.5f) { atDoor++; opening = true; }
+            flight.distance=travel;
             Vector3 point = entry + direction * travel;
             cargo.position = point + offset;
             // Follow the oldest load until it reaches the factory.
             if (!leading) leading = box;
             if (leading == box)
             {
+                if (!jamTriggered && travel >= length * .42f) Jam(box);
                 monitor.transform.position = point - direction * 2.6f + Vector3.up * 2.35f;
-                monitor.transform.LookAt(point + Vector3.up * .35f + direction * .5f);
+                monitor.transform.LookAt(stuck ? stuck.transform.TransformPoint(stuck.center) : point + Vector3.up * .35f + direction * .5f);
             }
             yield return null;
         }
@@ -195,15 +288,66 @@ public sealed class RecyclingConveyor : MonoBehaviour
         if (leading == box) leading = null;
         Destroy(box.gameObject);
         Pending--;
-        Delivered++;
+        moving.Remove(flight);Delivered++;CampaignSave.Changed();
         monitor.enabled = Delivered < batchStart + batchSize;
     }
 
     private BoxCollider leading;
 
+    // Leave the inlet anchored in the yard and clear the forklift turning lane.
+    public IEnumerator Retract()
+    {
+        freightOpen = true;
+        var originalScale = transform.localScale;
+        var originalPosition = transform.position;
+        float elapsed = 0;
+        while (elapsed < 1.25f)
+        {
+            elapsed += Time.deltaTime;
+            float fraction = Mathf.SmoothStep(0, .45f, elapsed / 1.25f);
+            var scale = originalScale;
+            scale.z *= 1 - fraction;
+            transform.localScale = scale;
+            transform.position = originalPosition - direction * (length * fraction * .5f);
+            yield return null;
+        }
+    }
+
     private void OnGUI()
     {
         if (!manager || manager.GameEnded) return;
+        if (state != Interlock.Clear)
+        {
+            if (Time.timeScale <= 0) return;
+            bool jam = state == Interlock.Jammed;
+            float distance = jam ? JamDistance : Distance;
+            string prompt = jam
+                ? (distance <= ClearRadius ? "[E]  Free the trapped item" : $"Go to the trapped item   {distance:0.0} m")
+                : (distance <= UseRadius ? "[E]  Restart conveyor" : $"Return to the control box   {distance:0.0} m");
+            var target = jam ? beacon.transform.position : controls.position + Vector3.up * .9f;
+            var tint = jam ? new Color(1f,.32f,.23f) : new Color(.32f,1f,.76f);
+            var panel = new Rect(Screen.width * .5f - 155, Screen.height - 96, 310, 64);
+            Color previous = GUI.color;
+            GUI.color = new Color(.025f,.075f,.12f,.97f);
+            GUI.DrawTexture(panel,Texture2D.whiteTexture);
+            GUI.color = tint;
+            GUI.DrawTexture(new Rect(panel.x,panel.y,panel.width,3),Texture2D.whiteTexture);
+            var label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 15 };
+            label.normal.textColor = Color.white;
+            GUI.Label(new Rect(panel.x,panel.y+5,310,26),jam ? "CONVEYOR JAM" : "JAM CLEARED",label);
+            var view = Camera.main;
+            if (view)
+            {
+                var pos = view.WorldToScreenPoint(target);
+                float x = Mathf.Clamp(pos.x,75,Screen.width-75);
+                float y = Mathf.Clamp(Screen.height-pos.y,40,Screen.height-135);
+                GUI.Box(new Rect(x-70,y-14,140,28),jam ? "JAMMED ITEM" : "CONTROL BOX");
+            }
+            GUI.color = Color.white;
+            label.fontSize = 14;
+            GUI.Label(new Rect(panel.x,panel.y+30,310,28),prompt,label);
+            GUI.color = previous;
+        }
         if (Ready)
         {
             float width = Mathf.Min(380, Screen.width);

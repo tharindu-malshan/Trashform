@@ -16,8 +16,11 @@ internal sealed class RecyclingStation
 
     public string MaterialName => label;
     public bool Done => elapsed >= Duration;
+    internal float Cycle => started?elapsed:-1;
+    internal void ResumeCycle(float value){if(value>=0){StartCycle(Panel);Tick(value);}}
     public bool Running => started && !Done;
     public Vector3 Panel => panel.position;
+    public Transform Output => output;
     public string Progress => Done ? "Done" : Running ? $"{Mathf.FloorToInt(100 * elapsed / Duration)}%" : "Ready";
     public string Status => Done ? label + "  DONE" : Running ?
         $"{label}  {Mathf.FloorToInt(100 * elapsed / Duration)}%" : label;
@@ -64,6 +67,12 @@ internal sealed class RecyclingStation
     {
         Vector3 d = Panel - player;
         return d.x*d.x + d.z*d.z <= 4f;
+    }
+
+    public void Repaired()
+    {
+        red.gameObject.SetActive(false);
+        green.gameObject.SetActive(true);
     }
 
     public bool StartCycle(Vector3 player)

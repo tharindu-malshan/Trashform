@@ -16,6 +16,7 @@ public class WasteCollector : MonoBehaviour
     public AudioClip collectSound;
 
     private bool isCollected = false;
+    public bool Collected => isCollected;
     private WasteScoreManager scoreManager;
 
     void Start()
@@ -36,12 +37,6 @@ public class WasteCollector : MonoBehaviour
         {
             isCollected = true;
 
-            // Update existing Level 1 score
-            if (scoreManager != null)
-            {
-                scoreManager.CollectWaste();
-            }
-
             // Save exact waste item
             if (WasteInventoryManager.Instance != null)
             {
@@ -56,8 +51,16 @@ public class WasteCollector : MonoBehaviour
                 );
             }
 
+            // Update existing Level 1 score
+            if (scoreManager != null)
+            {
+                scoreManager.CollectWaste();
+            }
+
             // Play collection sound
-            if (collectSound != null)
+            if (CityAudio.Live && scoreManager)
+                CityAudio.Live.Collect(collectSound, scoreManager.Fraction);
+            else if (collectSound != null)
             {
                 AudioSource.PlayClipAtPoint(
                     collectSound,

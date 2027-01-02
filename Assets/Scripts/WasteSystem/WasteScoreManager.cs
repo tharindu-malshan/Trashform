@@ -2,7 +2,7 @@
 using UnityEngine;
 using TMPro;
 
-public class WasteScoreManager : MonoBehaviour
+public partial class WasteScoreManager : MonoBehaviour
 {
     [Header("UI References")]
     public TMP_Text wasteScoreText;
@@ -12,11 +12,16 @@ public class WasteScoreManager : MonoBehaviour
     public Transform wasteParent;
 
     private EcoHUD hud;
+    [SerializeField] private DrainCleaning drains;
+    [SerializeField] private AnimalRescue rescue;
+    [SerializeField] private StreetCleaning washing;
+    private bool completed;
     private int totalWaste;
     private int collectedWaste;
 
     void Start()
     {
+        gameObject.AddComponent<CityAudio>();
         hud = gameObject.AddComponent<EcoHUD>();
         hud.Build(wasteScoreText);
         wasteScoreText.enabled=false;
@@ -29,6 +34,9 @@ public class WasteScoreManager : MonoBehaviour
             totalWaste++;
         }
 
+        drains.Setup(this,hud);
+        rescue.Setup(this,hud);
+        washing.Setup(this,hud);
         UpdateScoreUI();
 
         if (levelCompletePanel != null)
@@ -37,16 +45,23 @@ public class WasteScoreManager : MonoBehaviour
         }
     }
 
+    public float Fraction => collectedWaste / (float)Mathf.Max(1,totalWaste);
+
     public void CollectWaste()
     {
-        collectedWaste++;
+        collectedWaste++;if(collectedWaste==25)Achievements.Award(Badge.CityCleaner);
+        CampaignSave.Changed();
 
         UpdateScoreUI();
 
-        if (collectedWaste >= totalWaste && totalWaste > 0)
-        {
-            LevelCompleted();
-        }
+        CheckCompletion();
+    }
+
+    public void CheckCompletion()
+    {
+        if(completed || collectedWaste<totalWaste || totalWaste==0 || drains.Cleared<DrainCleaning.Count || !rescue.Complete || !washing.Complete)return;
+        completed=true;
+        LevelCompleted();
     }
 
     void UpdateScoreUI()
@@ -57,7 +72,9 @@ public class WasteScoreManager : MonoBehaviour
     void LevelCompleted()
     {
         Debug.Log("Level 1 Completed!");
+        CampaignSave.CityCleaned(collectedWaste,drains.Cleared,rescue.Saved,washing.Washed);
 
+        CityAudio.Live?.Finish();
         hud.Complete(totalWaste);
     }
 }

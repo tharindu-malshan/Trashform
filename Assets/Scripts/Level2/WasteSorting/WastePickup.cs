@@ -242,6 +242,16 @@ public sealed class WastePickup : MonoBehaviour
     }
 
     // Imported meshes have different pivot offsets. Align the fitted box center.
+    internal bool IsHolding(WasteItem item)=>held && held.gameObject==item.gameObject;
+    internal void RestoreHeld(WasteItem item){
+        held=item.GetComponent<BoxCollider>();body=held.attachedRigidbody;
+        body.collisionDetectionMode=CollisionDetectionMode.Discrete;
+        body.isKinematic=true;held.enabled=false;
+        var size=Vector3.Scale(held.size,held.transform.lossyScale)*.5f;
+        halfSize=new Vector3(Mathf.Abs(size.x),Mathf.Abs(size.y),Mathf.Abs(size.z));
+        label=item.name.Replace("(Clone)","");
+    }
+
     private void Place(Vector3 center)
     {
         var root = held.transform;
