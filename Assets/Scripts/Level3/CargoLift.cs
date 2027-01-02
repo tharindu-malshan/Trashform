@@ -15,6 +15,7 @@ public sealed class CargoLift : MonoBehaviour
     bool resume;
     System.Action onPlaced;
     public bool Busy => stage!=Stage.Idle && stage!=Stage.Carry;
+    public bool Transferring => stage==Stage.Load || stage==Stage.Unload;
     void Awake(){
         pose=GetComponent<PlayerAnimationController>();
         movement=GetComponent<PlayerMovement>();

@@ -193,7 +193,8 @@ public sealed partial class ForkliftDelivery : MonoBehaviour
         if(!Driving){
             if(!Near)return;
             Driving=true;
-            gate.follow.enabled=false;
+            gate.follow.target=lift;
+            gate.follow.ForkliftView=true;
             player.gameObject.SetActive(false);
             player.transform.position=lift.position;
             body.enabled=false;
@@ -211,7 +212,8 @@ public sealed partial class ForkliftDelivery : MonoBehaviour
             player.transform.position=p;
             player.gameObject.SetActive(true);
             body.enabled=true;
-            gate.follow.enabled=true;
+            gate.follow.target=player.transform;
+            gate.follow.ForkliftView=false;
             Driving=false;
             engine.Stop();
             reverse.Stop();
@@ -221,13 +223,6 @@ public sealed partial class ForkliftDelivery : MonoBehaviour
         Say("Move into an open space to exit");
     }
 
-    void LateUpdate()
-    {
-        if(!Driving || manager.GameEnded || Time.timeScale<=0)return;
-        var focus=lift.position+lift.forward*.95f;
-        view.transform.position=focus+Vector3.up*6.3f-lift.forward*4.65f;
-        view.transform.LookAt(focus+Vector3.up*.35f);
-    }
 
     bool Blocked(Vector3 p,Quaternion rot)
     {

@@ -134,7 +134,9 @@ public sealed class CityMenu : MonoBehaviour
         var p=Box(popup,"Dialog",0,0,640,484,Navy);p.anchorMin=p.anchorMax=p.pivot=Vector2.one*.5f;p.anchoredPosition=Vector2.zero;
         Box(p,"Accent",0,0,640,5,Mint);
         Label(p,title,40,28,560,58,36,Color.white,true);
-        Action(p,"Back",40,392,200,Close).Select();return p;
+        bool settings=title=="Settings";
+        if(settings)p.sizeDelta=new Vector2(640,549);
+        Action(p,"Back",40,settings?457:392,200,Close).Select();return p;
     }
     void Levels(){
         var p=Dialog("Level Select");
@@ -185,6 +187,11 @@ public sealed class CityMenu : MonoBehaviour
         Row("Fullscreen",236,()=>full?"On":"Off",d=>Screen.fullScreen=full=d>0);
         Row("Graphics",301,()=>QualitySettings.names[QualitySettings.GetQualityLevel()],d=>
             QualitySettings.SetQualityLevel(Mathf.Clamp(QualitySettings.GetQualityLevel()+d,0,QualitySettings.names.Length-1)));
+        int sensitivity=PlayerPrefs.GetInt(CameraFollow.SensitivityKey,100);
+        Row("Mouse sensitivity",366,()=>sensitivity+"%",d=>{
+            sensitivity=Mathf.Clamp(sensitivity+d*10,20,200);
+            PlayerPrefs.SetInt(CameraFollow.SensitivityKey,sensitivity);
+        });
     }
     bool awards;
     void OpenAwards(){
@@ -200,10 +207,14 @@ public sealed class CityMenu : MonoBehaviour
         if(awards && Achievements.DrawGallery())Close();
         if(guide!=null && guide.Draw())Close();
     }
+    internal const string TeamNames = "Tharindu Malshan\nMethma Kavindi\nNiveka Jeyamahendran\nShanki Tharusha";
+
     void Credits(){
         var p=Dialog("Credits");
-        Label(p,"TRASHFORM",40,116,520,48,26,Mint,true);
-        Label(p,"Game design, art and development\nTRASHFORM team\n\nBuilt with Unity and Blender",40,170,540,170,22,Color.white);
+        Label(p,"TRASHFORM",40,94,520,42,26,Mint,true);
+        Label(p,"Game design, art and development",40,143,560,34,21,Pale);
+        Label(p,TeamNames,40,184,560,140,23,Color.white,true);
+        Label(p,"Built with Unity and Blender",40,335,560,34,19,Pale);
     }
     void Exit(){
         var p=Dialog("Exit Game");

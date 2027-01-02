@@ -29,7 +29,14 @@ public class PlayerMovement : MonoBehaviour
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
 
-        Move(new Vector3(horizontal, 0, vertical), Input.GetKeyDown(KeyCode.Space));
+        Move(CameraRelative(horizontal, vertical), Input.GetKeyDown(KeyCode.Space));
+    }
+
+    Vector3 CameraRelative(float horizontal, float vertical)
+    {
+        var view = Camera.main;
+        float yaw = view ? view.transform.eulerAngles.y : 0f;
+        return Quaternion.Euler(0, yaw, 0) * new Vector3(horizontal, 0, vertical);
     }
 
     private void Move(Vector3 move, bool jumpPressed)
