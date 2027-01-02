@@ -26,6 +26,7 @@ public sealed class WastePickup : MonoBehaviour
     private Vector3 pickupCenter;
     private Quaternion pickupRotation;
     private bool winding;
+    private PlayerFoley foley;
     public bool PickingUp => pickupTime > 0f;
 
     private void Face(Vector3 point, float dt)
@@ -79,6 +80,7 @@ public sealed class WastePickup : MonoBehaviour
     private System.Collections.IEnumerator Throw(RecyclingBin bin)
     {
         throwing = true;
+        foley.Throw();
         var item = held.GetComponent<WasteItem>();
         item.wrongSortCounted = false;
         float duration = Mathf.Clamp(Vector3.Distance(start, end) / 14f, .55f, 1.25f);
@@ -118,6 +120,7 @@ public sealed class WastePickup : MonoBehaviour
 
     private void Awake()
     {
+        foley = PlayerFoley.For(gameObject);
         poses = GetComponent<PlayerAnimationController>();
         bins = FindObjectsByType<RecyclingBin>(FindObjectsSortMode.None);
         manager = FindFirstObjectByType<WasteSortingManager>();
@@ -169,7 +172,9 @@ public sealed class WastePickup : MonoBehaviour
         carryWeight = Mathf.MoveTowards(carryWeight, 1f, dt * 6f);
         if (PickingUp)
         {
+            float before = pickupTime;
             pickupTime = Mathf.Max(0f, pickupTime - dt);
+            if(before > .39f && pickupTime <= .39f) foley.PickUp();
             float elapsed = .68f - pickupTime;
             Face(pickupCenter, dt);
             float bend = Mathf.SmoothStep(0f, 1f, Mathf.Min(elapsed / .36f, pickupTime / .32f));

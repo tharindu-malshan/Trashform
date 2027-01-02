@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,Arial,31,&H00F2FBFF,&H00FFFFFF,&H80102125,&H92051115,0,0,0,0,100,100,0.7,0,1,1.4,1,2,48,48,34,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.55,0:00:03.90,Main,,0,0,0,,{\fad(250,300)}I still remember that first bottle.
+Dialogue: 0,0:00:04.65,0:00:08.00,Main,,0,0,0,,{\fad(200,200)}Then we found someone who needed a hand.
+Dialogue: 0,0:00:08.35,0:00:11.35,Main,,0,0,0,,{\fad(200,300)}We sorted what we saved.
+Dialogue: 0,0:00:12.20,0:00:15.95,Main,,0,0,0,,{\fad(250,300)}And gave those materials a new life.
+Dialogue: 0,0:00:18.80,0:00:22.80,Main,,0,0,0,,{\fad(250,300)}Now, the streets are full of life again.
+Dialogue: 0,0:00:24.00,0:00:28.20,Main,,0,0,0,,{\fad(220,350)}Listen. Can you hear the birds?
+Dialogue: 0,0:00:29.90,0:00:34.90,Main,,0,0,0,,{\an5\pos(640,278)\fad(650,650)\fs106\b1\i1\bord0\shad0}TRASH{\c&HB2F250&}FORM
+Dialogue: 0,0:00:30.35,0:00:34.90,Main,,0,0,0,,{\an5\pos(640,388)\fad(550,650)\fs34\b1\bord0\shad0}Small actions. Big changes.
+Dialogue: 0,0:00:30.80,0:00:34.90,Main,,0,0,0,,{\an5\pos(640,454)\fad(550,650)\fs30\bord0\shad0\c&HDDEBC3&}A cleaner world starts with you.

@@ -70,6 +70,7 @@ static class RebuildHud
     static float Ease(float t)=>Mathf.SmoothStep(0,1,Mathf.Clamp01(t));
     public static void Win(int id,float age,float duration){
         if(age<0 || age>=duration || Event.current.type!=EventType.Repaint)return;
+        if(id<5 && (OpeningCinematic.Playing || Object.FindAnyObjectByType<CityFinale>()))return;
         var old=GUI.matrix;
         var tint=GUI.color;
         float alpha=Ease(age/.26f)*Ease((duration-age)/.32f);

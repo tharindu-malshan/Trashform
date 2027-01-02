@@ -12,7 +12,7 @@ public sealed class CityFinale : MonoBehaviour
     int items,trees,missions,shops,packages;
     CampaignSave.Summary results;
     Texture2D star;
-    bool celebrated;
+    bool celebrated,endingStarted;
     static readonly Color Gold=new Color32(255,210,93,255),Panel=new Color32(17,51,70,255);
     bool credits,leaving;
     const float Tour=15;
@@ -46,14 +46,25 @@ public sealed class CityFinale : MonoBehaviour
     static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
     void Update(){
         if(!cam || leaving)return;
+        if(endingStarted && !celebrated)return;
         clock+=Time.unscaledDeltaTime;
         if(clock<Tour && (Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)))clock=Tour;
-        if(clock>=Tour && !celebrated){
-            celebrated=true;
+        if(clock>=Tour && !endingStarted){
+            endingStarted=true;
+            clock=Tour;
             Achievements.ClearNotifications();
-            var sound=gameObject.AddComponent<AudioSource>();
-            sound.PlayOneShot(Resources.Load<AudioClip>("Recycling/Victory"),.38f);
+            OpeningCinematic.StartEnding(ShowSummary);
         }
+        AnimateCity();
+    }
+    void ShowSummary(){
+        if(!this || leaving)return;
+        clock=Tour;
+        celebrated=true;
+        var sound=gameObject.AddComponent<AudioSource>();
+        sound.PlayOneShot(Resources.Load<AudioClip>("Recycling/Victory"),.38f);
+    }
+    void AnimateCity(){
         float clean=Ease(0,4,clock);
         RenderSettings.fogDensity=fog*(1-clean);
         if(clean>=1)RenderSettings.fog=false;
@@ -106,7 +117,7 @@ public sealed class CityFinale : MonoBehaviour
         return GUI.Button(r,GUIContent.none,GUIStyle.none);
     }
     void OnGUI(){
-        if(!cam||leaving)return;
+        if(!cam||leaving || (endingStarted && !celebrated))return;
         GUI.depth=-300;
         float w=Screen.width,h=Screen.height;
         if(clock<Tour){

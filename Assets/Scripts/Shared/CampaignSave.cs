@@ -35,7 +35,11 @@ public static partial class CampaignSave
     public static bool IsReplay { get; private set; }
     public static void EnterMenu() => ResetSession();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetSession() { IsReplay=false; run=null; pending=null; dirty=false; toast=0; }
+    static void ResetSession() {
+#if UNITY_EDITOR
+        PreviewingEnding=false;
+#endif
+        IsReplay=false; run=null; pending=null; dirty=false; toast=0; }
 
     static Checkpoint Read()
     {
@@ -66,6 +70,9 @@ public static partial class CampaignSave
 
     static void Write(Checkpoint data)
     {
+#if UNITY_EDITOR
+        if(PreviewingEnding)return;
+#endif
         dirty=false;
         run = data;
         PlayerPrefs.SetString(key, JsonUtility.ToJson(data));
@@ -111,6 +118,13 @@ public static partial class CampaignSave
 
     public static bool Resume(int replayLevel = 0)
     {
+#if UNITY_EDITOR
+        if(PreviewingEnding && replayLevel==3){
+            BeginEndingPreview();
+            LevelLoading.Load("Level3_Rebuild");
+            return true;
+        }
+#endif
         var data = Read();
         if (data == null) return false;
         if (replayLevel != 0)

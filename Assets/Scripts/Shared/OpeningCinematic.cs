@@ -26,9 +26,22 @@ public sealed class OpeningCinematic : MonoBehaviour
         overlay.AddComponent<OpeningCinematic>();
     }
 
+    private System.Action onEnding;
+    private bool previousPause;
+    private string Film => onEnding==null ? "Opening" : "Ending";
+    public static void StartEnding(System.Action completed)
+    {
+        var overlay = new GameObject("TRASHFORM Ending", typeof(RectTransform), typeof(Canvas));
+        overlay.SetActive(false);
+        overlay.AddComponent<OpeningCinematic>().onEnding=completed;
+        overlay.SetActive(true);
+    }
+
     private void Awake()
     {
         Playing=true;
+        previousPause=AudioListener.pause;
+        if(onEnding!=null)AudioListener.pause=true;
         previousTimeScale = Time.timeScale;
         stalledSeconds = 0f;
         try
@@ -47,7 +60,7 @@ public sealed class OpeningCinematic : MonoBehaviour
             background.rectTransform.anchorMax = Vector2.one;
             background.rectTransform.sizeDelta = Vector2.zero;
 
-            screen = Create<RawImage>("Opening film");
+            screen = Create<RawImage>(Film+" film");
             screen.enabled = false;
             var fit = screen.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
@@ -68,11 +81,21 @@ public sealed class OpeningCinematic : MonoBehaviour
             video = gameObject.AddComponent<VideoPlayer>();
             video.playOnAwake = false;
             video.source = VideoSource.Url;
-            video.url = Path.Combine(Application.streamingAssetsPath, "TRASHFORM_Opening.mp4");
+            video.url = Path.Combine(Application.streamingAssetsPath, "TRASHFORM_"+Film+".mp4");
             video.renderMode = VideoRenderMode.RenderTexture;
             video.targetTexture = target;
             video.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
-            video.audioOutputMode = VideoAudioOutputMode.Direct;
+            if(onEnding==null)video.audioOutputMode = VideoAudioOutputMode.Direct;
+            else
+            {
+                var voice=gameObject.AddComponent<AudioSource>();
+                voice.playOnAwake=false;
+                voice.ignoreListenerPause=true;
+                video.audioOutputMode=VideoAudioOutputMode.AudioSource;
+                video.controlledAudioTrackCount=1;
+                video.EnableAudioTrack(0,true);
+                video.SetTargetAudioSource(0,voice);
+            }
             video.isLooping = false;
             video.waitForFirstFrame = true;
             video.loopPointReached += OnEnd;
@@ -84,7 +107,7 @@ public sealed class OpeningCinematic : MonoBehaviour
         }
         catch (System.Exception error)
         {
-            Debug.LogWarning("Opening skipped: " + error.Message);
+            Debug.LogWarning(Film+" skipped: " + error.Message);
             Finish();
         }
     }
@@ -114,17 +137,10 @@ public sealed class OpeningCinematic : MonoBehaviour
             return;
         }
         bool holding = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.Escape);
-        skipHeld = holding && Application.isFocused && screen.enabled
-            ? skipHeld + Mathf.Min(Time.unscaledDeltaTime, .1f) : 0f;
-        if (skipHeld >= .75f)
-        {
-            Debug.Log("Opening skipped by player at frame " + video.frame);
-            Finish();
-            return;
-        }
+        if(CheckSkip(holding,Time.unscaledDeltaTime))return;
         if (video.frame >= 0 && video.frame != lastFrame)
         {
-            if (lastFrame < 0) Debug.Log($"Opening first displayed frame {video.frame}");
+            if (lastFrame < 0) Debug.Log($"{Film} first displayed frame {video.frame}");
             screen.enabled = true;
             lastFrame = video.frame;
             stalledSeconds = 0f;
@@ -135,6 +151,16 @@ public sealed class OpeningCinematic : MonoBehaviour
             stalledSeconds += Mathf.Min(Time.unscaledDeltaTime, .1f);
             if (stalledSeconds > 10f) OnError(video, "Playback stalled");
         }
+    }
+
+    private bool CheckSkip(bool holding,float delta)
+    {
+        skipHeld=holding && Application.isFocused && screen.enabled
+            ? skipHeld+Mathf.Min(delta,.1f) : 0f;
+        if(skipHeld<.75f)return false;
+        Debug.Log($"{Film} skipped by player at frame {video.frame}");
+        Finish();
+        return true;
     }
 
     private void OnApplicationFocus(bool focused)
@@ -158,13 +184,13 @@ public sealed class OpeningCinematic : MonoBehaviour
     }
     private void OnEnd(VideoPlayer source)
     {
-        Debug.Log($"Opening ended at frame {source.frame} of {source.frameCount}");
+        Debug.Log($"{Film} ended at frame {source.frame} of {source.frameCount}");
         Finish();
     }
 
     private void OnError(VideoPlayer source, string message)
     {
-        Debug.LogWarning("Opening skipped: " + message);
+        Debug.LogWarning(Film+" skipped: " + message);
         Finish();
     }
 
@@ -183,7 +209,11 @@ public sealed class OpeningCinematic : MonoBehaviour
         }
         if (target) Destroy(target);
         Destroy(gameObject);
-        if(reveal) LevelLoading.RevealCity();
+        if(onEnding!=null){
+            AudioListener.pause=previousPause;
+            if(reveal)onEnding();
+        }
+        else if(reveal) LevelLoading.RevealCity();
     }
 
     private void OnDisable()

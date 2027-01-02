@@ -76,7 +76,7 @@ public static partial class CampaignSave
         run.completed=false;
         run.hasState=true;run.state=data;
         Write(run);
-        Notify(manual?"Game saved":"Progress saved");
+        if(manual)Notify("Game saved");
     }
     public static void Restart(){
         if(run==null || run.level!=SceneLevel)return;

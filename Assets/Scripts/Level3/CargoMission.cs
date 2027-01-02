@@ -124,6 +124,9 @@ public sealed partial class CargoMission : MonoBehaviour
         garden=gameObject.AddComponent<ParkGarden>();
         garden.Setup(truck,windows);
         var saved=CampaignSave.Take(3);
+#if UNITY_EDITOR
+        if(CampaignSave.PreviewingEnding)saved=EndingStart();
+#endif
         if(saved!=null)StartCoroutine(ResumeAfterStart(saved));
     }
 

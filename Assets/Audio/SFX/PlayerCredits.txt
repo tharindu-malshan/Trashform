@@ -1,0 +1,10 @@
+Player sound effects by Kenney Vleugels (Kenney.nl)
+Creative Commons Zero (CC0 1.0) https://creativecommons.org/publicdomain/zero/1.0/
+
+Impact Sounds https://kenney.nl/assets/impact-sounds
+- footstep_concrete_000 through 004, unchanged.
+- Land mixes impactSoft_medium_000 with footstep_concrete_003.
+
+RPG Audio https://kenney.nl/assets/rpg-audio
+- Jump uses dropLeather, Throw uses cloth2, Pickup uses handleSmallLeather.
+- Edited for timing, pitch, frequency balance and volume.
