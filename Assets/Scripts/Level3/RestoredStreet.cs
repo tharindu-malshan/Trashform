@@ -7,7 +7,11 @@ public sealed class RestoredStreet : MonoBehaviour
     readonly List<Mesh> meshes=new();
     readonly Dictionary<string,Material> palette=new();
     readonly List<Transform> cars=new(), people=new();
-    readonly List<(Transform joint,float sign,bool wheel)> joints=new();
+    readonly List<(Transform joint,float sign)> joints=new();
+    readonly List<Transform> wheels=new();
+    Mesh tyre,rim,bolt;
+    const float Radius=.325f;
+    const float Speed=6.5f;
     static readonly string[] colors={"00A698","E88632","4386B9","E25745","F4D994","6961AC"};
     Material Paint(string hex){
         if(palette.TryGetValue(hex,out var value))return value;
@@ -30,11 +34,43 @@ public sealed class RestoredStreet : MonoBehaviour
                 case "Distant tenements":Refinish(t);break;
             }
         }
+        tyre=Revolve((-.115f,0),(-.115f,.29f),(-.09f,Radius),(.09f,Radius),(.115f,.29f),(.115f,0));
+        rim=Revolve((-.13f,0),(-.13f,.17f),(-.114f,.195f),(.114f,.195f),(.13f,.17f),(.13f,0));
+        bolt=Revolve((-.003f,0),(-.003f,.034f),(.003f,.034f),(.003f,0));
         var vehicle=Resources.Load<GameObject>("CityHatch");
         var resident=Resources.Load<GameObject>("Resident");
         for(int i=0;i<6;i++)cars.Add(Actor(vehicle,i,true));
         for(int i=0;i<10;i++)people.Add(Actor(resident,i,false));
         Animate(0);
+    }
+
+    // Revolve a cross section around the local X axle. All six cars share these meshes.
+    Mesh Revolve(params (float x,float radius)[] profile){
+        const int sides=32;
+        var points=new List<Vector3>();
+        var triangles=new List<int>();
+        for(int i=0;i<profile.Length;i++){
+            var ring=profile[i];
+            for(int j=0;j<sides;j++){
+                float a=j*2*Mathf.PI/sides;
+                points.Add(new Vector3(ring.x,ring.radius*Mathf.Cos(a),ring.radius*Mathf.Sin(a)));
+                if(i==0)continue;
+                int v=(i-1)*sides+j,n=(i-1)*sides+(j+1)%sides;
+                if(profile[i-1].radius>0)triangles.AddRange(new[]{v,n,v+sides});
+                if(ring.radius>0)triangles.AddRange(new[]{v+sides,n,n+sides});
+            }
+        }
+        var mesh=new Mesh();
+        mesh.SetVertices(points);mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();
+        meshes.Add(mesh);
+        return mesh;
+    }
+    void Disc(Transform parent,Mesh mesh,string id,string color,Vector3 offset){
+        var part=new GameObject(id,typeof(MeshFilter),typeof(MeshRenderer));
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition=offset;
+        part.GetComponent<MeshFilter>().sharedMesh=mesh;
+        part.GetComponent<MeshRenderer>().sharedMaterial=Paint(color);
     }
 
     void Refinish(Transform building){
@@ -93,14 +129,31 @@ public sealed class RestoredStreet : MonoBehaviour
             part.sharedMaterial=Paint(c);
             var p=root.InverseTransformPoint(part.bounds.center);
             if(id=="Lamp"||id=="Eye")forward=Vector3.forward*Mathf.Sign(p.z);
+            // The other Rim meshes are the car door handles.
+            if(vehicle && id=="Rim" && p.y<.6f){part.enabled=false;continue;}
             bool wheel=id=="Wheel";
             bool arm=id=="Sleeve"||id=="Arm";
-            if(!arm && !wheel && id!="Leg" && id!="Shoe")continue;
+            if(wheel){
+                part.enabled=false;
+                var axle=new GameObject("Wheel axle").transform;
+                axle.SetParent(root,false);
+                axle.localPosition=p;
+                Disc(axle,tyre,"Tyre","17212C",Vector3.zero);
+                Disc(axle,rim,"Rim","BCD0DB",Vector3.zero);
+                for(int k=0;k<5;k++){
+                    float angle=k*Mathf.PI*2/5;
+                    Disc(axle,bolt,"Rim inset","384A56",new Vector3(Mathf.Sign(p.x)*.129f,
+                        .115f*Mathf.Cos(angle),.115f*Mathf.Sin(angle)));
+                }
+                wheels.Add(axle);
+                continue;
+            }
+            if(!arm && id!="Leg" && id!="Shoe")continue;
             var joint=new GameObject(id+" pivot").transform;
             joint.SetParent(root,false);
-            joint.localPosition=wheel?p:new Vector3(p.x,arm?1.36f:.9f,0);
+            joint.localPosition=new Vector3(p.x,arm?1.36f:.9f,0);
             part.transform.SetParent(joint,true);
-            joints.Add((joint,(arm?-1:1)*Mathf.Sign(p.x),wheel));
+            joints.Add((joint,(arm?-1:1)*Mathf.Sign(p.x)));
         }
         int sign=i%2==0?1:-1;
         root.rotation=Quaternion.FromToRotation(forward,Vector3.right*sign);
@@ -110,13 +163,15 @@ public sealed class RestoredStreet : MonoBehaviour
     public void Animate(float t){
         for(int i=0;i<cars.Count;i++){
             int sign=i%2==0?1:-1;
-            cars[i].position=new Vector3(sign*(Mathf.Repeat(t*6.5f+i*16+9,96)-48),.11f,sign*1.76f);
+            cars[i].position=new Vector3(sign*(Mathf.Repeat(t*Speed+i*16+9,96)-48),.11f,sign*1.76f);
         }
         for(int i=0;i<people.Count;i++){
             int sign=i%2==0?1:-1;
             people[i].position=new Vector3(sign*(Mathf.Repeat(t*1.24f+i*9.6f+19,96)-48),.19f+.025f*Mathf.Abs(Mathf.Sin(t*5)),sign*4.47f);
         }
-        foreach(var j in joints)j.joint.localRotation=Quaternion.Euler(j.wheel?t*1146f:Mathf.Sin(t*5)*25*j.sign,0,0);
+        foreach(var j in joints)j.joint.localRotation=Quaternion.Euler(Mathf.Sin(t*5)*25*j.sign,0,0);
+        foreach(var wheel in wheels)
+            wheel.localRotation=Quaternion.Euler(t*Speed*Mathf.Rad2Deg/Radius,0,0);
     }
     void OnDestroy(){
         foreach(var mat in paints)Destroy(mat);

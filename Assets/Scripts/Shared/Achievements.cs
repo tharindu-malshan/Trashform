@@ -40,6 +40,9 @@ public sealed class Achievements : MonoBehaviour
         live.sound.Stop();
     }
     public static void Award(Badge badge){
+#if UNITY_EDITOR
+        if(CampaignSave.PreviewingEnding)return;
+#endif
         int bit=1<<(int)badge,mask=Mask;
         if((mask&bit)!=0)return;
         PlayerPrefs.SetInt(key,mask|bit);
@@ -102,8 +105,9 @@ public sealed class Achievements : MonoBehaviour
         }
     }
     void OnGUI(){
-        if(current<0 || AudioListener.pause || LevelLoading.Busy || Event.current.type!=EventType.Repaint)return;
-        GUI.depth=-700;
+        if(current<0 || AudioListener.pause || LevelLoading.Busy)return;
+        GUI.depth=-1000;
+        if(Event.current.type!=EventType.Repaint)return;
         var matrix=GUI.matrix;
         var tint=GUI.color;
         float s=Mathf.Min(Screen.width/1080f,Screen.height/640f);

@@ -11,9 +11,12 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private float verticalVelocity;
     private WastePickup pickup;
+    private PlayerFoley foley;
+    void OnDisable(){if(foley)foley.ResetStride();}
 
     void Start()
     {
+        foley = PlayerFoley.For(gameObject);
         controller = GetComponent<CharacterController>();
         pickup = GetComponent<WastePickup>();
     }
@@ -26,13 +29,19 @@ public class PlayerMovement : MonoBehaviour
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
 
-        Vector3 move = new Vector3(horizontal, 0, vertical);
+        Move(new Vector3(horizontal, 0, vertical), Input.GetKeyDown(KeyCode.Space));
+    }
+
+    private void Move(Vector3 move, bool jumpPressed)
+    {
+        bool tookOff = false;
         bool reaching = pickup && pickup.PickingUp;
         move = reaching ? Vector3.zero : Vector3.ClampMagnitude(move, 1f);
 
         if (controller.isGrounded && verticalVelocity <= 0f)
         {
-            verticalVelocity = !reaching && Input.GetKeyDown(KeyCode.Space)
+            tookOff = !reaching && jumpPressed && jumpHeight > 0;
+            verticalVelocity = tookOff
                 ? Mathf.Sqrt(-2f * gravity * jumpHeight)
                 : -2f;
         }
@@ -42,7 +51,9 @@ public class PlayerMovement : MonoBehaviour
         velocity.y = verticalVelocity + 0.5f * gravity * dt;
         verticalVelocity += gravity * dt;
 
+        Vector3 before = transform.position;
         CollisionFlags hits = controller.Move(velocity * dt);
+        foley.Moved(transform.position - before, controller.isGrounded, tookOff);
         if ((hits & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
             verticalVelocity = 0f;
     }
